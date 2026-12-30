@@ -14,8 +14,13 @@ import { Route as ComunidadeRouteImport } from './routes/comunidade'
 import { Route as ContaRouteImport } from './routes/conta'
 import { Route as EstanteRouteImport } from './routes/estante'
 import { Route as ExplorarRouteImport } from './routes/explorar'
+import { Route as MinhasPublicacoesRouteImport } from './routes/minhas-publicacoes'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as RegrasRouteImport } from './routes/regras'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TermosRouteImport } from './routes/termos'
+import { Route as AdminModeracaoRouteImport } from './routes/admin.moderacao'
 import { Route as AuthIndexRouteImport } from './routes/auth.index'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as CalendarioSlugRouteImport } from './routes/calendario.$slug'
@@ -47,6 +52,21 @@ const ExplorarRoute = ExplorarRouteImport.update({
   path: '/explorar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MinhasPublicacoesRoute = MinhasPublicacoesRouteImport.update({
+  id: '/minhas-publicacoes',
+  path: '/minhas-publicacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegrasRoute = RegrasRouteImport.update({
+  id: '/regras',
+  path: '/regras',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -55,6 +75,16 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminModeracaoRoute = AdminModeracaoRouteImport.update({
+  id: '/admin/moderacao',
+  path: '/admin/moderacao',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthIndexRoute = AuthIndexRouteImport.update({
@@ -89,8 +119,13 @@ export interface FileRoutesByFullPath {
   '/conta': typeof ContaRoute
   '/estante': typeof EstanteRoute
   '/explorar': typeof ExplorarRoute
+  '/minhas-publicacoes': typeof MinhasPublicacoesRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/termos': typeof TermosRoute
+  '/admin/moderacao': typeof AdminModeracaoRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/calendario/$slug': typeof CalendarioSlugRoute
   '/oportunidades/$slug': typeof OportunidadesSlugRoute
@@ -103,8 +138,13 @@ export interface FileRoutesByTo {
   '/conta': typeof ContaRoute
   '/estante': typeof EstanteRoute
   '/explorar': typeof ExplorarRoute
+  '/minhas-publicacoes': typeof MinhasPublicacoesRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/termos': typeof TermosRoute
+  '/admin/moderacao': typeof AdminModeracaoRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/calendario/$slug': typeof CalendarioSlugRoute
   '/oportunidades/$slug': typeof OportunidadesSlugRoute
@@ -118,8 +158,13 @@ export interface FileRoutesById {
   '/conta': typeof ContaRoute
   '/estante': typeof EstanteRoute
   '/explorar': typeof ExplorarRoute
+  '/minhas-publicacoes': typeof MinhasPublicacoesRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/termos': typeof TermosRoute
+  '/admin/moderacao': typeof AdminModeracaoRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/calendario/$slug': typeof CalendarioSlugRoute
   '/oportunidades/$slug': typeof OportunidadesSlugRoute
@@ -134,8 +179,13 @@ export interface FileRouteTypes {
     | '/conta'
     | '/estante'
     | '/explorar'
+    | '/minhas-publicacoes'
+    | '/privacidade'
+    | '/regras'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/termos'
+    | '/admin/moderacao'
     | '/auth/callback'
     | '/calendario/$slug'
     | '/oportunidades/$slug'
@@ -148,8 +198,13 @@ export interface FileRouteTypes {
     | '/conta'
     | '/estante'
     | '/explorar'
+    | '/minhas-publicacoes'
+    | '/privacidade'
+    | '/regras'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/termos'
+    | '/admin/moderacao'
     | '/auth/callback'
     | '/calendario/$slug'
     | '/oportunidades/$slug'
@@ -162,8 +217,13 @@ export interface FileRouteTypes {
     | '/conta'
     | '/estante'
     | '/explorar'
+    | '/minhas-publicacoes'
+    | '/privacidade'
+    | '/regras'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/termos'
+    | '/admin/moderacao'
     | '/auth/callback'
     | '/calendario/$slug'
     | '/oportunidades/$slug'
@@ -177,8 +237,13 @@ export interface RootRouteChildren {
   ContaRoute: typeof ContaRoute
   EstanteRoute: typeof EstanteRoute
   ExplorarRoute: typeof ExplorarRoute
+  MinhasPublicacoesRoute: typeof MinhasPublicacoesRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
+  RegrasRoute: typeof RegrasRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermosRoute: typeof TermosRoute
+  AdminModeracaoRoute: typeof AdminModeracaoRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   CalendarioSlugRoute: typeof CalendarioSlugRoute
   OportunidadesSlugRoute: typeof OportunidadesSlugRoute
@@ -223,6 +288,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExplorarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/minhas-publicacoes': {
+      id: '/minhas-publicacoes'
+      path: '/minhas-publicacoes'
+      fullPath: '/minhas-publicacoes'
+      preLoaderRoute: typeof MinhasPublicacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/regras': {
+      id: '/regras'
+      path: '/regras'
+      fullPath: '/regras'
+      preLoaderRoute: typeof RegrasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -235,6 +321,20 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/moderacao': {
+      id: '/admin/moderacao'
+      path: '/admin/moderacao'
+      fullPath: '/admin/moderacao'
+      preLoaderRoute: typeof AdminModeracaoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/': {
@@ -281,8 +381,13 @@ const rootRouteChildren: RootRouteChildren = {
   ContaRoute: ContaRoute,
   EstanteRoute: EstanteRoute,
   ExplorarRoute: ExplorarRoute,
+  MinhasPublicacoesRoute: MinhasPublicacoesRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
+  RegrasRoute: RegrasRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermosRoute: TermosRoute,
+  AdminModeracaoRoute: AdminModeracaoRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   CalendarioSlugRoute: CalendarioSlugRoute,
   OportunidadesSlugRoute: OportunidadesSlugRoute,

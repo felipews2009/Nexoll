@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { ReportButton } from "~/components/community/ReportButton";
 import { AwardList } from "~/components/social/AwardList";
 import { ToggleButton } from "~/components/social/ToggleButton";
 import { pageHead } from "~/lib/seo";
@@ -40,6 +41,9 @@ function PublicProfile() {
           pressedLabel="Seguindo (deixar de seguir)"
           action={(on) => follow({ data: { profileId: profile.id, on } })}
         />
+      )}
+      {profile.signedIn && !profile.isOwn && (
+        <ReportButton kind="profile" id={profile.id} label="Denunciar perfil" />
       )}
       {details && <p>{details}</p>}
       {profile.bio && <p className="whitespace-pre-line break-words">{profile.bio}</p>}

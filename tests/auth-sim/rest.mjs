@@ -8,7 +8,7 @@ function safe(name) {
 function filters(url, params) {
   const parts = [];
   for (const [key, value] of url.searchParams) {
-    if (["select", "order", "limit"].includes(key)) continue;
+    if (["select", "order", "limit", "offset"].includes(key)) continue;
     const list = /^in\.\((.*)\)$/.exec(value);
     if (list) {
       params.push(list[1] ? list[1].split(",").map((item) => item.replace(/^"|"$/g, "")) : []);
@@ -52,6 +52,23 @@ export async function handleRest({ request, url, send, db, state, body }) {
         const { rows } = await run("select * from public.applause_counts($1)", [body.p_entries]);
         return send(200, rows);
       }
+      if (name === "post_reaction_counts") {
+        const { rows } = await run("select * from public.post_reaction_counts($1)", [body.p_posts]);
+        return send(200, rows);
+      }
+      if (name === "moderate_content") {
+        await run("select public.moderate_content($1, $2, $3, $4)", [
+          body.p_kind,
+          body.p_id,
+          body.p_action,
+          body.p_reason,
+        ]);
+        return send(204);
+      }
+      if (name === "appeal_moderation") {
+        await run("select public.appeal_moderation($1, $2)", [body.log_id, body.message]);
+        return send(204);
+      }
       return send(404, { message: "função não simulada" });
     }
 
@@ -64,9 +81,13 @@ export async function handleRest({ request, url, send, db, state, body }) {
         .join(", ");
       const where = filters(url, params);
       const order = url.searchParams.get("order");
-      const sort = order ? ` order by ${safe(order.split(".")[0])}` : "";
+      const [column, direction] = (order ?? "").split(".");
+      const sort = order
+        ? ` order by ${safe(column)} ${direction === "desc" ? "desc" : "asc"}`
+        : "";
+      const skip = Number.parseInt(url.searchParams.get("offset") ?? "0", 10);
       const limit = url.searchParams.get("limit");
-      const top = limit ? ` limit ${Number.parseInt(limit, 10)}` : "";
+      const top = `${limit ? ` limit ${Number.parseInt(limit, 10)}` : ""} offset ${skip}`;
       // O PostgREST devolve arrays em JSON; o to_jsonb imita isso.
       const { rows } = await run(
         `select to_jsonb(t) as row from (select ${columns} from public.${table}${where}${sort}${top}) t`,

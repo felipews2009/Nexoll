@@ -1,7 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const pages = ["/", "/explorar", "/comunidade", "/auth", "/reset-password", "/nao-existe"];
+const pages = [
+  "/",
+  "/explorar",
+  "/comunidade",
+  "/auth",
+  "/reset-password",
+  "/termos",
+  "/privacidade",
+  "/regras",
+  "/nao-existe",
+];
 
 for (const scheme of ["light", "dark"] as const) {
   for (const path of pages) {

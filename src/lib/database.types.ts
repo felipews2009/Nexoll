@@ -800,9 +800,22 @@ export type Database = {
       can_participate: { Args: Record<PropertyKey, never>; Returns: boolean };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       has_role: { Args: { wanted: Database["public"]["Enums"]["app_role"] }; Returns: boolean };
+      moderate_content: {
+        Args: {
+          p_kind: string;
+          p_id: string;
+          p_action: Database["public"]["Enums"]["content_status"];
+          p_reason: string;
+        };
+        Returns: undefined;
+      };
       my_profile: {
         Args: Record<PropertyKey, never>;
         Returns: Database["public"]["Tables"]["profiles"]["Row"];
+      };
+      post_reaction_counts: {
+        Args: { p_posts: string[] };
+        Returns: { post_id: string; total: number }[];
       };
       search_catalog: {
         Args: {

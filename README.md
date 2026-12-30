@@ -2,7 +2,7 @@
 
 Plataforma brasileira que conecta estudantes a oportunidades acadêmicas.
 
-**Situação:** etapa 6 de 9. Contas e perfis funcionam: e-mail e senha, Google, recuperação de senha,
+**Situação:** etapa 7 de 9. Contas e perfis funcionam: e-mail e senha, Google, recuperação de senha,
 perfil, exportação e exclusão dos dados. O catálogo ainda não aparece no site, e o `robots.txt`
 bloqueia a indexação.
 
@@ -126,7 +126,7 @@ As variáveis do `.env.local` entram no pacote no momento do build: se mudarem, 
 
 ## Pendências conhecidas
 
-- Termos, Privacidade e Regras ainda não existem (etapa 7). Não abra o cadastro ao público antes.
+- Termos, Privacidade e Regras são rascunhos sem revisão jurídica. O contato neles é provisório (src/domain/legal.ts).
 - Sem CAPTCHA. Como os pedidos de login saem do servidor, os limites por IP do Supabase podem ser
   compartilhados entre usuários; revisar antes de divulgar (etapa 9).
 - Contas criadas com Google existem antes de a idade ser informada. Se a pessoa declarar 12 anos ou

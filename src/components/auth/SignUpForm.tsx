@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Form } from "~/components/ui/Form";
 import { SelectField } from "~/components/ui/SelectField";
@@ -44,7 +45,16 @@ export function SignUpForm() {
       />
       <p className="text-sm text-text-muted">
         Guardamos seu e-mail e a faixa de idade, nunca a data de nascimento. Até os 16 anos o perfil
-        é sempre privado. Você pode baixar ou excluir seus dados quando quiser.
+        é sempre privado. Você pode baixar ou excluir seus dados quando quiser. Ao criar a conta,
+        você aceita os{" "}
+        <Link to="/termos" className="underline">
+          Termos
+        </Link>{" "}
+        e a{" "}
+        <Link to="/privacidade" className="underline">
+          Política de Privacidade
+        </Link>
+        .
       </p>
     </Form>
   );
