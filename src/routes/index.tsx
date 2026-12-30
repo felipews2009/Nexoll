@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookshelf } from "~/components/illustrations/Bookshelf";
+import { OpportunityCard } from "~/components/catalog/OpportunityCard";
 import { buttonStyles } from "~/components/ui/buttonStyles";
 import { categories } from "~/domain/taxonomy";
 import { pageHead } from "~/lib/seo";
+import { searchCatalog } from "~/server/catalog.functions";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -10,6 +12,11 @@ export const Route = createFileRoute("/")({
       "Oportunidades acadêmicas para estudantes",
       "Descubra olimpíadas, vestibulares, bolsas e programas, organize seus prazos e celebre suas conquistas.",
     ),
+  // Destaques nunca incluem encerradas. Se o catálogo falhar, a página inicial continua.
+  loader: () =>
+    searchCatalog({ data: { status: "aberto,em_breve" } })
+      .then((page) => page.items.slice(0, 3))
+      .catch(() => []),
   component: Home,
 });
 
@@ -20,6 +27,7 @@ const steps = [
 ];
 
 function Home() {
+  const highlights = Route.useLoaderData();
   return (
     <>
       <section className="grid items-center gap-8 md:grid-cols-2">
@@ -28,8 +36,7 @@ function Home() {
             Seu próximo passo pode começar na estante.
           </h1>
           <p className="mt-4 max-w-prose text-text-muted">
-            O Nexoll está sendo construído para reunir oportunidades acadêmicas em um só lugar, com
-            prazos claros e fontes oficiais.
+            Oportunidades acadêmicas em um só lugar, com prazos claros e link para a fonte oficial.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/explorar" className={buttonStyles.accent}>
@@ -43,9 +50,24 @@ function Home() {
         <Bookshelf className="w-full" />
       </section>
 
+      {highlights.length > 0 && (
+        <section aria-labelledby="destaques" className="mt-14">
+          <h2 id="destaques" className="text-2xl font-bold">
+            Prazos mais próximos
+          </h2>
+          <ul className="mt-4 grid gap-4 md:grid-cols-3">
+            {highlights.map((item) => (
+              <li key={item.id}>
+                <OpportunityCard item={item} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section aria-labelledby="como-funciona" className="mt-14">
         <h2 id="como-funciona" className="text-2xl font-bold">
-          Como vai funcionar
+          Como funciona
         </h2>
         <ol className="mt-4 grid gap-4 md:grid-cols-3">
           {steps.map((step) => (
@@ -63,8 +85,14 @@ function Home() {
         </h2>
         <ul className="mt-4 flex flex-wrap gap-2">
           {categories.map((category) => (
-            <li key={category} className="rounded-full bg-surface-muted px-4 py-2 text-sm">
-              {category}
+            <li key={category}>
+              <Link
+                to="/explorar"
+                search={{ categoria: category }}
+                className="inline-flex min-h-11 items-center rounded-full bg-surface-muted px-4 text-sm font-medium"
+              >
+                {category}
+              </Link>
             </li>
           ))}
         </ul>

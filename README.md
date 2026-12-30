@@ -2,7 +2,7 @@
 
 Plataforma brasileira que conecta estudantes a oportunidades acadêmicas.
 
-**Situação:** etapa 3 de 9. Contas e perfis funcionam: e-mail e senha, Google, recuperação de senha,
+**Situação:** etapa 5 de 9. Contas e perfis funcionam: e-mail e senha, Google, recuperação de senha,
 perfil, exportação e exclusão dos dados. O catálogo ainda não aparece no site, e o `robots.txt`
 bloqueia a indexação.
 

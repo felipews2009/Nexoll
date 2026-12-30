@@ -15,8 +15,11 @@ import { Route as ContaRouteImport } from './routes/conta'
 import { Route as EstanteRouteImport } from './routes/estante'
 import { Route as ExplorarRouteImport } from './routes/explorar'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthIndexRouteImport } from './routes/auth.index'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as CalendarioSlugRouteImport } from './routes/calendario.$slug'
+import { Route as OportunidadesSlugRouteImport } from './routes/oportunidades.$slug'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 
 const IndexRoute = IndexRouteImport.update({
@@ -49,6 +52,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthIndexRoute = AuthIndexRouteImport.update({
   id: '/auth/',
   path: '/auth/',
@@ -57,6 +65,16 @@ const AuthIndexRoute = AuthIndexRouteImport.update({
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarioSlugRoute = CalendarioSlugRouteImport.update({
+  id: '/calendario/$slug',
+  path: '/calendario/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OportunidadesSlugRoute = OportunidadesSlugRouteImport.update({
+  id: '/oportunidades/$slug',
+  path: '/oportunidades/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UUsernameRoute = UUsernameRouteImport.update({
@@ -72,7 +90,10 @@ export interface FileRoutesByFullPath {
   '/estante': typeof EstanteRoute
   '/explorar': typeof ExplorarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/calendario/$slug': typeof CalendarioSlugRoute
+  '/oportunidades/$slug': typeof OportunidadesSlugRoute
   '/u/$username': typeof UUsernameRoute
   '/auth/': typeof AuthIndexRoute
 }
@@ -83,7 +104,10 @@ export interface FileRoutesByTo {
   '/estante': typeof EstanteRoute
   '/explorar': typeof ExplorarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/calendario/$slug': typeof CalendarioSlugRoute
+  '/oportunidades/$slug': typeof OportunidadesSlugRoute
   '/u/$username': typeof UUsernameRoute
   '/auth': typeof AuthIndexRoute
 }
@@ -95,7 +119,10 @@ export interface FileRoutesById {
   '/estante': typeof EstanteRoute
   '/explorar': typeof ExplorarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/calendario/$slug': typeof CalendarioSlugRoute
+  '/oportunidades/$slug': typeof OportunidadesSlugRoute
   '/u/$username': typeof UUsernameRoute
   '/auth/': typeof AuthIndexRoute
 }
@@ -108,7 +135,10 @@ export interface FileRouteTypes {
     | '/estante'
     | '/explorar'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/auth/callback'
+    | '/calendario/$slug'
+    | '/oportunidades/$slug'
     | '/u/$username'
     | '/auth/'
   fileRoutesByTo: FileRoutesByTo
@@ -119,7 +149,10 @@ export interface FileRouteTypes {
     | '/estante'
     | '/explorar'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/auth/callback'
+    | '/calendario/$slug'
+    | '/oportunidades/$slug'
     | '/u/$username'
     | '/auth'
   id:
@@ -130,7 +163,10 @@ export interface FileRouteTypes {
     | '/estante'
     | '/explorar'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/auth/callback'
+    | '/calendario/$slug'
+    | '/oportunidades/$slug'
     | '/u/$username'
     | '/auth/'
   fileRoutesById: FileRoutesById
@@ -142,7 +178,10 @@ export interface RootRouteChildren {
   EstanteRoute: typeof EstanteRoute
   ExplorarRoute: typeof ExplorarRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  CalendarioSlugRoute: typeof CalendarioSlugRoute
+  OportunidadesSlugRoute: typeof OportunidadesSlugRoute
   UUsernameRoute: typeof UUsernameRoute
   AuthIndexRoute: typeof AuthIndexRoute
 }
@@ -191,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/': {
       id: '/auth/'
       path: '/auth'
@@ -203,6 +249,20 @@ declare module '@tanstack/react-router' {
       path: '/auth/callback'
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendario/$slug': {
+      id: '/calendario/$slug'
+      path: '/calendario/$slug'
+      fullPath: '/calendario/$slug'
+      preLoaderRoute: typeof CalendarioSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oportunidades/$slug': {
+      id: '/oportunidades/$slug'
+      path: '/oportunidades/$slug'
+      fullPath: '/oportunidades/$slug'
+      preLoaderRoute: typeof OportunidadesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/u/$username': {
@@ -222,7 +282,10 @@ const rootRouteChildren: RootRouteChildren = {
   EstanteRoute: EstanteRoute,
   ExplorarRoute: ExplorarRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  CalendarioSlugRoute: CalendarioSlugRoute,
+  OportunidadesSlugRoute: OportunidadesSlugRoute,
   UUsernameRoute: UUsernameRoute,
   AuthIndexRoute: AuthIndexRoute,
 }

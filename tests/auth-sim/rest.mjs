@@ -8,7 +8,7 @@ function safe(name) {
 function filters(url, params) {
   const parts = [];
   for (const [key, value] of url.searchParams) {
-    if (key === "select") continue;
+    if (["select", "order", "limit"].includes(key)) continue;
     if (!value.startsWith("eq.")) throw new Error(`filtro não simulado: ${value}`);
     params.push(value.slice(3));
     parts.push(`${safe(key)} = $${params.length}`);
@@ -33,6 +33,15 @@ export async function handleRest({ request, url, send, db, state, body }) {
         await run("select public.delete_my_account()");
         return send(204);
       }
+      if (name === "search_catalog") {
+        const entries = Object.entries(body);
+        const args = entries.map(([key], i) => `${safe(key)} => $${i + 1}`).join(", ");
+        const { rows } = await run(
+          `select to_jsonb(s.item) as item, s.total_count from public.search_catalog(${args}) s`,
+          entries.map(([, value]) => value),
+        );
+        return send(200, rows);
+      }
       return send(404, { message: "função não simulada" });
     }
 
@@ -44,8 +53,19 @@ export async function handleRest({ request, url, send, db, state, body }) {
         .map((column) => (column === "*" ? "*" : safe(column.trim())))
         .join(", ");
       const where = filters(url, params);
-      const { rows } = await run(`select ${columns} from public.${table}${where}`, params);
-      return send(200, rows);
+      const order = url.searchParams.get("order");
+      const sort = order ? ` order by ${safe(order.split(".")[0])}` : "";
+      const limit = url.searchParams.get("limit");
+      const top = limit ? ` limit ${Number.parseInt(limit, 10)}` : "";
+      // O PostgREST devolve arrays em JSON; o to_jsonb imita isso.
+      const { rows } = await run(
+        `select to_jsonb(t) as row from (select ${columns} from public.${table}${where}${sort}${top}) t`,
+        params,
+      );
+      return send(
+        200,
+        rows.map((item) => item.row),
+      );
     }
     if (request.method === "PATCH") {
       const sets = Object.entries(body).map(([column, value]) => {
