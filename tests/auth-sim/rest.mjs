@@ -69,6 +69,12 @@ export async function handleRest({ request, url, send, db, state, body }) {
         await run("select public.appeal_moderation($1, $2)", [body.log_id, body.message]);
         return send(204);
       }
+      if (name === "admin_upsert_opportunity" || name === "admin_import") {
+        const { rows } = await run(`select public.${name}($1::jsonb) as out`, [
+          JSON.stringify(body.p),
+        ]);
+        return send(200, rows[0].out);
+      }
       return send(404, { message: "função não simulada" });
     }
 

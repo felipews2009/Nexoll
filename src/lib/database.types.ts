@@ -792,6 +792,8 @@ export type Database = {
       };
     };
     Functions: {
+      admin_import: { Args: { p: Json }; Returns: number };
+      admin_upsert_opportunity: { Args: { p: Json }; Returns: string };
       appeal_moderation: { Args: { log_id: string; message: string }; Returns: undefined };
       applause_counts: {
         Args: { p_entries: string[] };

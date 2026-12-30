@@ -26,7 +26,13 @@ function Explorar() {
   return (
     <>
       <h1 className="text-3xl font-bold tracking-tight">Explorar oportunidades</h1>
-      <div className="mt-6 grid items-start gap-6 md:grid-cols-[18rem_1fr]">
+      <p className="mt-1">
+        Sentiu falta de alguma?{" "}
+        <Link to="/sugerir" className="inline-flex min-h-11 items-center underline">
+          Sugira uma oportunidade
+        </Link>
+      </p>
+      <div className="mt-4 grid items-start gap-6 md:grid-cols-[18rem_1fr]">
         <details className="md:hidden">
           <summary className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-border font-semibold">
             Busca e filtros

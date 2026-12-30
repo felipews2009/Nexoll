@@ -19,13 +19,18 @@ import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as RegrasRouteImport } from './routes/regras'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SugerirRouteImport } from './routes/sugerir'
 import { Route as TermosRouteImport } from './routes/termos'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminImportarRouteImport } from './routes/admin.importar'
 import { Route as AdminModeracaoRouteImport } from './routes/admin.moderacao'
+import { Route as AdminNovaRouteImport } from './routes/admin.nova'
 import { Route as AuthIndexRouteImport } from './routes/auth.index'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as CalendarioSlugRouteImport } from './routes/calendario.$slug'
 import { Route as OportunidadesSlugRouteImport } from './routes/oportunidades.$slug'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
+import { Route as AdminEditarSlugRouteImport } from './routes/admin.editar.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -77,14 +82,34 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SugerirRoute = SugerirRouteImport.update({
+  id: '/sugerir',
+  path: '/sugerir',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermosRoute = TermosRouteImport.update({
   id: '/termos',
   path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminImportarRoute = AdminImportarRouteImport.update({
+  id: '/admin/importar',
+  path: '/admin/importar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminModeracaoRoute = AdminModeracaoRouteImport.update({
   id: '/admin/moderacao',
   path: '/admin/moderacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminNovaRoute = AdminNovaRouteImport.update({
+  id: '/admin/nova',
+  path: '/admin/nova',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthIndexRoute = AuthIndexRouteImport.update({
@@ -112,6 +137,11 @@ const UUsernameRoute = UUsernameRouteImport.update({
   path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminEditarSlugRoute = AdminEditarSlugRouteImport.update({
+  id: '/admin/editar/$slug',
+  path: '/admin/editar/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -124,13 +154,18 @@ export interface FileRoutesByFullPath {
   '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sugerir': typeof SugerirRoute
   '/termos': typeof TermosRoute
+  '/admin/importar': typeof AdminImportarRoute
   '/admin/moderacao': typeof AdminModeracaoRoute
+  '/admin/nova': typeof AdminNovaRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/calendario/$slug': typeof CalendarioSlugRoute
   '/oportunidades/$slug': typeof OportunidadesSlugRoute
   '/u/$username': typeof UUsernameRoute
+  '/admin/': typeof AdminIndexRoute
   '/auth/': typeof AuthIndexRoute
+  '/admin/editar/$slug': typeof AdminEditarSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -143,13 +178,18 @@ export interface FileRoutesByTo {
   '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sugerir': typeof SugerirRoute
   '/termos': typeof TermosRoute
+  '/admin/importar': typeof AdminImportarRoute
   '/admin/moderacao': typeof AdminModeracaoRoute
+  '/admin/nova': typeof AdminNovaRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/calendario/$slug': typeof CalendarioSlugRoute
   '/oportunidades/$slug': typeof OportunidadesSlugRoute
   '/u/$username': typeof UUsernameRoute
+  '/admin': typeof AdminIndexRoute
   '/auth': typeof AuthIndexRoute
+  '/admin/editar/$slug': typeof AdminEditarSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -163,13 +203,18 @@ export interface FileRoutesById {
   '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sugerir': typeof SugerirRoute
   '/termos': typeof TermosRoute
+  '/admin/importar': typeof AdminImportarRoute
   '/admin/moderacao': typeof AdminModeracaoRoute
+  '/admin/nova': typeof AdminNovaRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/calendario/$slug': typeof CalendarioSlugRoute
   '/oportunidades/$slug': typeof OportunidadesSlugRoute
   '/u/$username': typeof UUsernameRoute
+  '/admin/': typeof AdminIndexRoute
   '/auth/': typeof AuthIndexRoute
+  '/admin/editar/$slug': typeof AdminEditarSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -184,13 +229,18 @@ export interface FileRouteTypes {
     | '/regras'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/sugerir'
     | '/termos'
+    | '/admin/importar'
     | '/admin/moderacao'
+    | '/admin/nova'
     | '/auth/callback'
     | '/calendario/$slug'
     | '/oportunidades/$slug'
     | '/u/$username'
+    | '/admin/'
     | '/auth/'
+    | '/admin/editar/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -203,13 +253,18 @@ export interface FileRouteTypes {
     | '/regras'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/sugerir'
     | '/termos'
+    | '/admin/importar'
     | '/admin/moderacao'
+    | '/admin/nova'
     | '/auth/callback'
     | '/calendario/$slug'
     | '/oportunidades/$slug'
     | '/u/$username'
+    | '/admin'
     | '/auth'
+    | '/admin/editar/$slug'
   id:
     | '__root__'
     | '/'
@@ -222,13 +277,18 @@ export interface FileRouteTypes {
     | '/regras'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/sugerir'
     | '/termos'
+    | '/admin/importar'
     | '/admin/moderacao'
+    | '/admin/nova'
     | '/auth/callback'
     | '/calendario/$slug'
     | '/oportunidades/$slug'
     | '/u/$username'
+    | '/admin/'
     | '/auth/'
+    | '/admin/editar/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -242,13 +302,18 @@ export interface RootRouteChildren {
   RegrasRoute: typeof RegrasRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SugerirRoute: typeof SugerirRoute
   TermosRoute: typeof TermosRoute
+  AdminImportarRoute: typeof AdminImportarRoute
   AdminModeracaoRoute: typeof AdminModeracaoRoute
+  AdminNovaRoute: typeof AdminNovaRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   CalendarioSlugRoute: typeof CalendarioSlugRoute
   OportunidadesSlugRoute: typeof OportunidadesSlugRoute
   UUsernameRoute: typeof UUsernameRoute
+  AdminIndexRoute: typeof AdminIndexRoute
   AuthIndexRoute: typeof AuthIndexRoute
+  AdminEditarSlugRoute: typeof AdminEditarSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -323,6 +388,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sugerir': {
+      id: '/sugerir'
+      path: '/sugerir'
+      fullPath: '/sugerir'
+      preLoaderRoute: typeof SugerirRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/termos': {
       id: '/termos'
       path: '/termos'
@@ -330,11 +402,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/importar': {
+      id: '/admin/importar'
+      path: '/admin/importar'
+      fullPath: '/admin/importar'
+      preLoaderRoute: typeof AdminImportarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/moderacao': {
       id: '/admin/moderacao'
       path: '/admin/moderacao'
       fullPath: '/admin/moderacao'
       preLoaderRoute: typeof AdminModeracaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/nova': {
+      id: '/admin/nova'
+      path: '/admin/nova'
+      fullPath: '/admin/nova'
+      preLoaderRoute: typeof AdminNovaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/': {
@@ -372,6 +465,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/editar/$slug': {
+      id: '/admin/editar/$slug'
+      path: '/admin/editar/$slug'
+      fullPath: '/admin/editar/$slug'
+      preLoaderRoute: typeof AdminEditarSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -386,13 +486,18 @@ const rootRouteChildren: RootRouteChildren = {
   RegrasRoute: RegrasRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SugerirRoute: SugerirRoute,
   TermosRoute: TermosRoute,
+  AdminImportarRoute: AdminImportarRoute,
   AdminModeracaoRoute: AdminModeracaoRoute,
+  AdminNovaRoute: AdminNovaRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   CalendarioSlugRoute: CalendarioSlugRoute,
   OportunidadesSlugRoute: OportunidadesSlugRoute,
   UUsernameRoute: UUsernameRoute,
+  AdminIndexRoute: AdminIndexRoute,
   AuthIndexRoute: AuthIndexRoute,
+  AdminEditarSlugRoute: AdminEditarSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

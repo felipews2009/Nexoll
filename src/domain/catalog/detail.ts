@@ -42,7 +42,7 @@ export const scopeLabels: Record<string, string> = {
 export const schoolTypeLabels: Record<string, string> = {
   publica: "Escola pública",
   privada: "Escola privada",
-  ambas: "Pública ou privada",
+  qualquer: "Pública ou privada",
   a_confirmar: "A confirmar",
 };
 export const enrolledByLabels: Record<string, string> = {

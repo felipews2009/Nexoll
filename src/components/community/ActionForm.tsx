@@ -7,7 +7,7 @@ import type { Result } from "~/server/session";
 type Props = {
   submitLabel: string;
   successMessage: string;
-  action: (data: Record<string, FormDataEntryValue>) => Promise<Result>;
+  action: (data: Record<string, FormDataEntryValue>, form: FormData) => Promise<Result>;
   children: ReactNode;
 };
 
@@ -22,7 +22,7 @@ export function ActionForm({ submitLabel, successMessage, action, children }: Pr
       {...state}
       onSubmit={(form) =>
         void state.run(
-          () => action(Object.fromEntries(form)),
+          () => action(Object.fromEntries(form), form),
           async () => {
             await router.invalidate();
             setSent((value) => value + 1);
