@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { SaveButton } from "~/components/shelf/SaveButton";
 import { DetailFacts } from "~/components/catalog/DetailFacts";
 import { StatusBadge } from "~/components/catalog/StatusBadge";
 import { buttonStyles } from "~/components/ui/buttonStyles";
@@ -6,12 +7,16 @@ import { calendarEvents } from "~/domain/catalog/detail";
 import { deadlineText, formatDate } from "~/domain/catalog/labels";
 import { pageHead } from "~/lib/seo";
 import { getOpportunity } from "~/server/catalog.functions";
+import { getSavedState } from "~/server/shelf.functions";
 
 export const Route = createFileRoute("/oportunidades/$slug")({
   loader: async ({ params }) => {
     const found = await getOpportunity({ data: params.slug });
     if (!found) throw notFound();
-    return found;
+    const shelf = await getSavedState({
+      data: { opportunityId: found.detail.id, editionId: found.detail.editionId },
+    });
+    return { ...found, shelf };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
@@ -26,7 +31,7 @@ export const Route = createFileRoute("/oportunidades/$slug")({
 });
 
 function Opportunity() {
-  const { detail } = Route.useLoaderData();
+  const { detail, shelf } = Route.useLoaderData();
   const closed = detail.status === "encerrado";
   const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
@@ -61,6 +66,13 @@ function Opportunity() {
           >
             Abrir a página oficial
           </a>
+          <SaveButton
+            opportunityId={detail.id}
+            editionId={detail.editionId}
+            slug={detail.slug}
+            signedIn={shelf.signedIn}
+            saved={shelf.saved}
+          />
           {!closed && calendarEvents(detail).length > 0 && (
             <a href={`/calendario/${detail.slug}`} download className={buttonStyles.outline}>
               Adicionar ao calendário

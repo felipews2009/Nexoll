@@ -793,6 +793,10 @@ export type Database = {
     };
     Functions: {
       appeal_moderation: { Args: { log_id: string; message: string }; Returns: undefined };
+      applause_counts: {
+        Args: { p_entries: string[] };
+        Returns: { entry_id: string; total: number }[];
+      };
       can_participate: { Args: Record<PropertyKey, never>; Returns: boolean };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       has_role: { Args: { wanted: Database["public"]["Enums"]["app_role"] }; Returns: boolean };

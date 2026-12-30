@@ -9,6 +9,12 @@ function filters(url, params) {
   const parts = [];
   for (const [key, value] of url.searchParams) {
     if (["select", "order", "limit"].includes(key)) continue;
+    const list = /^in\.\((.*)\)$/.exec(value);
+    if (list) {
+      params.push(list[1] ? list[1].split(",").map((item) => item.replace(/^"|"$/g, "")) : []);
+      parts.push(`${safe(key)}::text = any($${params.length})`);
+      continue;
+    }
     if (!value.startsWith("eq.")) throw new Error(`filtro não simulado: ${value}`);
     params.push(value.slice(3));
     parts.push(`${safe(key)} = $${params.length}`);
@@ -42,6 +48,10 @@ export async function handleRest({ request, url, send, db, state, body }) {
         );
         return send(200, rows);
       }
+      if (name === "applause_counts") {
+        const { rows } = await run("select * from public.applause_counts($1)", [body.p_entries]);
+        return send(200, rows);
+      }
       return send(404, { message: "função não simulada" });
     }
 
@@ -73,6 +83,22 @@ export async function handleRest({ request, url, send, db, state, body }) {
         return `${safe(column)} = $${params.length}`;
       });
       await run(`update public.${table} set ${sets.join(", ")}${filters(url, params)}`, params);
+      return send(204);
+    }
+    if (request.method === "POST") {
+      const rows = Array.isArray(body) ? body : [body];
+      for (const row of rows) {
+        const entries = Object.entries(row);
+        await run(
+          `insert into public.${table} (${entries.map(([c]) => safe(c)).join(", ")})
+           values (${entries.map((_, i) => `$${i + 1}`).join(", ")})`,
+          entries.map(([, value]) => value),
+        );
+      }
+      return send(201);
+    }
+    if (request.method === "DELETE") {
+      await run(`delete from public.${table}${filters(url, params)}`, params);
       return send(204);
     }
     send(405, { message: "método não simulado" });

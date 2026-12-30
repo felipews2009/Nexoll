@@ -1,6 +1,10 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { AwardList } from "~/components/social/AwardList";
+import { ToggleButton } from "~/components/social/ToggleButton";
 import { pageHead } from "~/lib/seo";
 import { getPublicProfile } from "~/server/public-profile.functions";
+import { setFollow } from "~/server/social.functions";
 
 export const Route = createFileRoute("/u/$username")({
   loader: async ({ params }) => {
@@ -21,6 +25,7 @@ export const Route = createFileRoute("/u/$username")({
 
 function PublicProfile() {
   const profile = Route.useLoaderData();
+  const follow = useServerFn(setFollow);
   const details = [profile.school, profile.grade, profile.state].filter(Boolean).join(" · ");
   return (
     <article className="mx-auto max-w-xl space-y-4">
@@ -28,6 +33,14 @@ function PublicProfile() {
         <h1 className="text-3xl font-bold tracking-tight break-words">{profile.display_name}</h1>
         <p className="text-text-muted">@{profile.username}</p>
       </div>
+      {profile.signedIn && !profile.isOwn && (
+        <ToggleButton
+          pressed={profile.following}
+          label="Seguir"
+          pressedLabel="Seguindo (deixar de seguir)"
+          action={(on) => follow({ data: { profileId: profile.id, on } })}
+        />
+      )}
       {details && <p>{details}</p>}
       {profile.bio && <p className="whitespace-pre-line break-words">{profile.bio}</p>}
       {profile.interests.length > 0 && (
@@ -39,6 +52,7 @@ function PublicProfile() {
           ))}
         </ul>
       )}
+      <AwardList awards={profile.awards} canReact={profile.signedIn && !profile.isOwn} />
     </article>
   );
 }

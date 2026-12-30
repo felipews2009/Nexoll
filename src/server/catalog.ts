@@ -42,6 +42,7 @@ export async function loadDetail(slug: string): Promise<Detail | null> {
 
   return {
     ...toItem(row),
+    editionId: row.edition_id,
     description: base.data?.description ?? "",
     officialUrl: row.official_url ?? "",
     year: row.edition_year,

@@ -10,6 +10,7 @@ export type Stage = {
 };
 
 export type Detail = CatalogItem & {
+  editionId: string | null;
   description: string;
   officialUrl: string;
   year: number | null;
