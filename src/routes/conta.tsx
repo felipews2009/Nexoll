@@ -33,7 +33,7 @@ function Conta() {
         </div>
       </div>
       {profile.ageRange === null && <AgeForm />}
-      <ProfileForm key={profile.username} profile={profile} />
+      <ProfileForm profile={profile} />
       <div className="space-y-3">
         <h2 className="text-xl font-bold">Seus dados</h2>
         <AccountActions />
