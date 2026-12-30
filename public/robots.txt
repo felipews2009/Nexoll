@@ -1,0 +1,3 @@
+# Site em construção: não indexar até o catálogo existir (revisto na etapa 5).
+User-agent: *
+Disallow: /

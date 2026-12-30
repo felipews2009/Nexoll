@@ -1,0 +1,61 @@
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { AppShell } from "~/components/layout/AppShell";
+import { ErrorState } from "~/components/layout/ErrorState";
+import { NotFoundState } from "~/components/layout/NotFoundState";
+import { themeBootScript } from "~/lib/theme";
+import { getViewer } from "~/server/viewer.functions";
+import appCss from "~/styles/base.css?url";
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [
+      // Padrão para páginas sem título próprio, como a 404.
+      { title: "Nexoll" },
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+    ],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    scripts: [{ children: themeBootScript }],
+  }),
+  // O cabeçalho não pode derrubar a página se o servidor de contas falhar.
+  loader: () =>
+    getViewer()
+      .then((viewer) => ({ signedIn: viewer.status === "logado" }))
+      .catch(() => ({ signedIn: false })),
+  staleTime: 60_000,
+  shellComponent: Document,
+  component: Root,
+  errorComponent: () => (
+    <AppShell>
+      <ErrorState />
+    </AppShell>
+  ),
+  notFoundComponent: NotFoundState,
+});
+
+function Document({ children }: { children: ReactNode }) {
+  return (
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+function Root() {
+  const { signedIn } = Route.useLoaderData();
+  return (
+    <AppShell signedIn={signedIn}>
+      <Outlet />
+    </AppShell>
+  );
+}

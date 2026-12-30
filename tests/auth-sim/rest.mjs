@@ -1,0 +1,63 @@
+const identifier = /^[a-z_]+$/;
+
+function safe(name) {
+  if (!identifier.test(name)) throw new Error(`identificador não simulado: ${name}`);
+  return name;
+}
+
+function filters(url, params) {
+  const parts = [];
+  for (const [key, value] of url.searchParams) {
+    if (key === "select") continue;
+    if (!value.startsWith("eq.")) throw new Error(`filtro não simulado: ${value}`);
+    params.push(value.slice(3));
+    parts.push(`${safe(key)} = $${params.length}`);
+  }
+  return parts.length ? ` where ${parts.join(" and ")}` : "";
+}
+
+export async function handleRest({ request, url, send, db, state, body }) {
+  const path = url.pathname.replace("/rest/v1/", "");
+  const bearer = (request.headers.authorization ?? "").replace("Bearer ", "");
+  const userId = state.tokens.get(bearer) ?? null;
+  const run = (sql, params) => db.asUser(userId, sql, params);
+
+  try {
+    if (path.startsWith("rpc/")) {
+      const name = safe(path.slice(4));
+      if (name === "my_profile") {
+        const { rows } = await run("select to_jsonb(f) as row from public.my_profile() f");
+        return send(200, rows[0].row);
+      }
+      if (name === "delete_my_account") {
+        await run("select public.delete_my_account()");
+        return send(204);
+      }
+      return send(404, { message: "função não simulada" });
+    }
+
+    const table = safe(path);
+    const params = [];
+    if (request.method === "GET") {
+      const columns = (url.searchParams.get("select") ?? "*")
+        .split(",")
+        .map((column) => (column === "*" ? "*" : safe(column.trim())))
+        .join(", ");
+      const where = filters(url, params);
+      const { rows } = await run(`select ${columns} from public.${table}${where}`, params);
+      return send(200, rows);
+    }
+    if (request.method === "PATCH") {
+      const sets = Object.entries(body).map(([column, value]) => {
+        params.push(value);
+        return `${safe(column)} = $${params.length}`;
+      });
+      await run(`update public.${table} set ${sets.join(", ")}${filters(url, params)}`, params);
+      return send(204);
+    }
+    send(405, { message: "método não simulado" });
+  } catch (error) {
+    console.error(error.message);
+    send(error.code === "23505" ? 409 : 400, { code: error.code, message: error.message });
+  }
+}

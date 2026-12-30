@@ -1,0 +1,10 @@
+dist
+previa
+.wrangler
+.tanstack
+package-lock.json
+playwright-report
+test-results
+src/routeTree.gen.ts
+src/lib/database.types.ts
+.cloudflare

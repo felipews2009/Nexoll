@@ -1,0 +1,33 @@
+/*
+ * Cores em hexadecimal para o teste de contraste conseguir lê-las.
+ * light-dark() escolhe o valor conforme o color-scheme do documento.
+ */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#f7f8fb, #0d1424);
+  --surface: light-dark(#ffffff, #151e33);
+  --surface-muted: light-dark(#eef1f8, #1d2942);
+  --text: light-dark(#14213d, #eef2fb);
+  --text-muted: light-dark(#4a5672, #b4bfd8);
+  --border: light-dark(#d5dbe9, #31405f);
+
+  --primary: light-dark(#14213d, #dce6ff);
+  --on-primary: light-dark(#ffffff, #14213d);
+
+  /* Laranja de destaque: só como fundo, sempre com texto escuro. */
+  --accent: light-dark(#ff9a3c, #ffa95a);
+  --on-accent: light-dark(#14213d, #14213d);
+  /* Laranja para texto e ícones. */
+  --accent-text: light-dark(#9a4a00, #ffb066);
+
+  --focus: light-dark(#1d5fd6, #8fb8ff);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
