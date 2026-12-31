@@ -2,9 +2,8 @@
 
 Plataforma brasileira que conecta estudantes a oportunidades acadêmicas.
 
-**Situação:** etapa 8 de 9 concluída. Contas e perfis funcionam: e-mail e senha, Google, recuperação de senha,
-perfil, exportação e exclusão dos dados. O catálogo ainda não aparece no site, e o `robots.txt`
-bloqueia a indexação.
+**Situação:** contas, catálogo, estante, comunidade, moderação e administração prontos. A indexação em
+buscadores está desligada até a revisão jurídica das páginas legais.
 
 ## Requisitos
 
@@ -114,6 +113,13 @@ Com SMTP próprio, troque o endereço nos modelos para o link funcionar em qualq
 Para o primeiro administrador, use `scripts/grant-admin.sql`. Os perfis de demonstração
 (`supabase/seed.sql`) podem ser colados no SQL Editor.
 
+### 7. Carregar as oportunidades
+
+Entre como administrador, abra `/admin/importar`, envie `content/oportunidades.json`, confira a
+simulação e confirme. São 48 registros conferidos em 30/12/2026. Datas sem fonte ficaram vazias e
+aparecem como "A confirmar". Revise-as periodicamente; o painel avisa quando vencem ou passam de 90
+dias sem verificação.
+
 ## Publicar
 
 Funciona mesmo antes do Supabase (o site avisa que as contas estão indisponíveis).
@@ -124,14 +130,22 @@ Funciona mesmo antes do Supabase (o site avisa que as contas estão indisponíve
 
 As variáveis do `.env.local` entram no pacote no momento do build: se mudarem, publique de novo.
 
+## Liberar a indexação
+
+Depois da revisão jurídica, troque o conteúdo de `public/robots.txt` por `Allow: /` e adicione a
+linha `Sitemap: https://SEU-ENDERECO/sitemap.xml`.
+
 ## Pendências conhecidas
 
 - Termos, Privacidade e Regras são rascunhos sem revisão jurídica. O contato neles é provisório (src/domain/legal.ts).
 - Sem CAPTCHA. Como os pedidos de login saem do servidor, os limites por IP do Supabase podem ser
-  compartilhados entre usuários; revisar antes de divulgar (etapa 9).
+  compartilhados entre usuários; revisar antes de divulgar.
 - Contas criadas com Google existem antes de a idade ser informada. Se a pessoa declarar 12 anos ou
   menos, o site pede que ela exclua a conta, mas não a exclui sozinho.
 - Não há troca de e-mail da conta.
+- Etapas e prêmios das edições não podem ser editados pelo painel.
+- A CSP permite scripts embutidos (`'unsafe-inline'`); trocar por nonce é uma melhoria futura.
+- Não testado: leitor de tela, Firefox, Safari e a revisão de segurança por alguém de fora.
 
 ## Organização
 
@@ -144,6 +158,7 @@ As variáveis do `.env.local` entram no pacote no momento do build: se mudarem, 
 | `src/styles`     | tokens de cor e estilos base                                  |
 | `supabase`       | migrações, seed e configuração                                |
 | `scripts`        | tipos do banco, administrador                                 |
+| `content`        | oportunidades verificadas, prontas para importar              |
 | `tests`          | testes unitários e de navegador                               |
 
 ## Sobre o ESLint

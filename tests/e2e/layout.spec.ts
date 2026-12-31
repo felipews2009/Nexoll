@@ -85,3 +85,17 @@ test("sem projeto configurado, as contas avisam que estão indisponíveis", asyn
   await expect(page).toHaveURL(/\/auth/);
   await expect(page.getByText("As contas ainda não estão disponíveis")).toBeVisible();
 });
+
+test("respostas trazem cabeçalhos de segurança e a página não viola a CSP", async ({ page }) => {
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("Content Security Policy")) violations.push(message.text());
+  });
+  const response = await page.goto("/");
+  const headers = response?.headers() ?? {};
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  await page.getByRole("link", { name: "Explorar" }).first().click();
+  await expect(page).toHaveURL(/explorar/);
+  expect(violations).toEqual([]);
+});

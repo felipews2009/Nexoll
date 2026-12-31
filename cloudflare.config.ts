@@ -5,7 +5,7 @@ export default defineConfig({
     name: "nexoll",
     compatibilityDate: "2026-12-01",
     compatibilityFlags: ["nodejs_compat"],
-    entrypoint: "@tanstack/react-start/server-entry",
+    entrypoint: "./src/server.ts",
     observability: {
       enabled: true,
     },
