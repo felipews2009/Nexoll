@@ -57,11 +57,12 @@ export async function handleRest({ request, url, send, db, state, body }) {
         return send(200, rows);
       }
       if (name === "moderate_content") {
-        await run("select public.moderate_content($1, $2, $3, $4)", [
+        await run("select public.moderate_content($1, $2, $3, $4, $5)", [
           body.p_kind,
           body.p_id,
           body.p_action,
           body.p_reason,
+          body.p_seen,
         ]);
         return send(204);
       }

@@ -32,7 +32,7 @@ function Moderation() {
             <li key={item.id} className={card}>
               <h3 className="font-bold break-words">{item.title}</h3>
               <p className="break-words whitespace-pre-line">{item.body}</p>
-              <DecisionForm kind={item.kind} id={item.id} />
+              <DecisionForm kind={item.kind} id={item.id} seen={item.seen} />
             </li>
           ))}
         </ul>
@@ -56,7 +56,9 @@ function Moderation() {
             <li key={item.logId} className={card}>
               <p>Motivo da remoção: {item.reason}</p>
               <p className="font-semibold break-words">Recurso: {item.appeal}</p>
-              {item.id && <DecisionForm kind={item.kind} id={item.id} />}
+              {item.id && item.seen && (
+                <DecisionForm kind={item.kind} id={item.id} seen={item.seen} />
+              )}
             </li>
           ))}
         </ul>

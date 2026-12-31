@@ -61,6 +61,7 @@ export const moderateSchema = z.object({
   id,
   action: z.enum(["publicado", "oculto"]),
   reason,
+  seen: z.string().min(1).max(40),
 });
 export const closeReportSchema = z.object({ id, status: z.enum(["resolvida", "descartada"]) });
 export const appealSchema = z.object({

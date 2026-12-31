@@ -19,7 +19,7 @@ export function ReportCard({ item }: { item: ReportItem }) {
     <li className="space-y-3 rounded-2xl border border-border bg-surface p-4">
       <p className="break-words">{item.target}</p>
       <p className="font-semibold break-words">Denúncia: {item.reason}</p>
-      {item.content && <DecisionForm kind={item.content.kind} id={item.content.id} />}
+      {item.content && <DecisionForm {...item.content} />}
       <div className="flex flex-wrap gap-3">
         <button type="button" className={buttonStyles.outline} onClick={() => finish("resolvida")}>
           Marcar como resolvida

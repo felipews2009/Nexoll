@@ -7,7 +7,9 @@ import { useAction } from "~/lib/useAction";
 import { moderate } from "~/server/moderation.functions";
 
 /** Aprovar ou remover. O motivo fica registrado e o autor vê o da remoção. */
-export function DecisionForm({ kind, id }: { kind: "post" | "comment"; id: string }) {
+type Props = { kind: "post" | "comment"; id: string; seen: string };
+
+export function DecisionForm({ kind, id, seen }: Props) {
   const router = useRouter();
   const action = useAction();
   const decide = useServerFn(moderate);
@@ -16,7 +18,7 @@ export function DecisionForm({ kind, id }: { kind: "post" | "comment"; id: strin
   function send(choice: "publicado" | "oculto") {
     const text = choice === "publicado" && !reason.trim() ? "Aprovado" : reason;
     void action.run(
-      () => decide({ data: { kind, id, action: choice, reason: text } }),
+      () => decide({ data: { kind, id, action: choice, reason: text, seen } }),
       () => router.invalidate(),
     );
   }

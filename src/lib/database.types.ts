@@ -585,6 +585,20 @@ export type Database = {
           created_at?: string;
         };
       };
+      rate_events: {
+        Row: { owner_id: string; kind: string; created_at: string };
+        Relationships: [
+          {
+            foreignKeyName: "rate_events_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+        Insert: { owner_id: string; kind: string; created_at?: string };
+        Update: { owner_id?: string; kind?: string; created_at?: string };
+      };
       reports: {
         Row: {
           id: string;
@@ -801,13 +815,16 @@ export type Database = {
       };
       can_participate: { Args: Record<PropertyKey, never>; Returns: boolean };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      has_age: { Args: Record<PropertyKey, never>; Returns: boolean };
       has_role: { Args: { wanted: Database["public"]["Enums"]["app_role"] }; Returns: boolean };
+      keep_as_evidence: { Args: { p_kind: string; p_id: string }; Returns: boolean };
       moderate_content: {
         Args: {
           p_kind: string;
           p_id: string;
           p_action: Database["public"]["Enums"]["content_status"];
           p_reason: string;
+          p_seen: string;
         };
         Returns: undefined;
       };

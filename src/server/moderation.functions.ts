@@ -3,12 +3,19 @@ import { closeReportSchema, moderateSchema } from "~/domain/community/community"
 import { isStaff, userAction, writeError } from "./community";
 import { done, fail, withUser } from "./session";
 
-export type PendingItem = { kind: "post" | "comment"; id: string; title: string; body: string };
+export type PendingItem = {
+  kind: "post" | "comment";
+  id: string;
+  title: string;
+  body: string;
+  /** Versão lida pelo moderador; a decisão é recusada se o texto mudar. */
+  seen: string;
+};
 export type ReportItem = {
   id: string;
   reason: string;
   target: string;
-  content: { kind: "post" | "comment"; id: string } | null;
+  content: { kind: "post" | "comment"; id: string; seen: string } | null;
 };
 export type AppealItem = {
   logId: string;
@@ -16,6 +23,7 @@ export type AppealItem = {
   id: string | null;
   reason: string;
   appeal: string;
+  seen: string | null;
 };
 export type Queue = { pending: PendingItem[]; reports: ReportItem[]; appeals: AppealItem[] };
 
@@ -30,10 +38,14 @@ export const getQueue = createServerFn({ method: "GET" }).handler(
       const [posts, comments, reports, log] = await Promise.all([
         supabase
           .from("posts")
-          .select("id, title, body")
+          .select("id, title, body, updated_at")
           .eq("status", "pendente")
           .order("created_at"),
-        supabase.from("comments").select("id, body").eq("status", "pendente").order("created_at"),
+        supabase
+          .from("comments")
+          .select("id, body, updated_at")
+          .eq("status", "pendente")
+          .order("created_at"),
         supabase
           .from("reports")
           .select("id, reason, post_id, comment_id, profile_id")
@@ -50,21 +62,34 @@ export const getQueue = createServerFn({ method: "GET" }).handler(
       const ids = (key: "post_id" | "comment_id" | "profile_id") =>
         reports.data.flatMap((row) => (row[key] ? [row[key]] : []));
       const [reportedPosts, reportedComments, reportedProfiles] = await Promise.all([
-        supabase.from("posts").select("id, title, body").in("id", ids("post_id")),
-        supabase.from("comments").select("id, body").in("id", ids("comment_id")),
+        supabase.from("posts").select("id, title, body, updated_at").in("id", ids("post_id")),
+        supabase.from("comments").select("id, body, updated_at").in("id", ids("comment_id")),
         supabase.from("profiles").select("id, username").in("id", ids("profile_id")),
       ]);
+
+      const logged = (key: "post_id" | "comment_id") =>
+        log.data.flatMap((row) => (row[key] ? [row[key]] : []));
+      const [appealedPosts, appealedComments] = await Promise.all([
+        supabase.from("posts").select("id, updated_at").in("id", logged("post_id")),
+        supabase.from("comments").select("id, updated_at").in("id", logged("comment_id")),
+      ]);
+      const versions = [...(appealedPosts.data ?? []), ...(appealedComments.data ?? [])];
 
       return {
         ok: true,
         data: {
           pending: [
-            ...posts.data.map((post) => ({ kind: "post" as const, ...post })),
+            ...posts.data.map(({ updated_at, ...post }) => ({
+              kind: "post" as const,
+              ...post,
+              seen: updated_at,
+            })),
             ...comments.data.map((comment) => ({
               kind: "comment" as const,
               id: comment.id,
               title: "Comentário",
               body: comment.body,
+              seen: comment.updated_at,
             })),
           ],
           reports: reports.data.map((row) => {
@@ -81,10 +106,10 @@ export const getQueue = createServerFn({ method: "GET" }).handler(
                   : profile
                     ? `Perfil: @${profile.username}`
                     : "Perfil privado",
-              content: row.post_id
-                ? { kind: "post" as const, id: row.post_id }
-                : row.comment_id
-                  ? { kind: "comment" as const, id: row.comment_id }
+              content: post
+                ? { kind: "post" as const, id: post.id, seen: post.updated_at }
+                : comment
+                  ? { kind: "comment" as const, id: comment.id, seen: comment.updated_at }
                   : null,
             };
           }),
@@ -101,6 +126,9 @@ export const getQueue = createServerFn({ method: "GET" }).handler(
                 id: row.post_id ?? row.comment_id,
                 reason: row.reason,
                 appeal: row.appeal_text ?? "",
+                seen:
+                  versions.find((item) => item.id === (row.post_id ?? row.comment_id))
+                    ?.updated_at ?? null,
               },
             ];
           }),
@@ -123,7 +151,11 @@ export const moderate = createServerFn({ method: "POST" })
         p_id: input.id,
         p_action: input.action,
         p_reason: input.reason,
+        p_seen: input.seen,
       });
+      if (error?.message === "conteudo_alterado") {
+        return fail("O texto mudou depois que você abriu a página. Recarregue e leia de novo.");
+      }
       return error ? writeError(error) : done;
     }),
   );
