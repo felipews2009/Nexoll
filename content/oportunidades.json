@@ -39,7 +39,18 @@
     "organizer": "Canguru de Matemática Brasil",
     "published": true,
     "description": "Concurso de matemática aplicado nas escolas participantes. Confira regras, prazos e requisitos no site oficial antes de se inscrever.",
-    "officialUrl": "https://www.cangurudematematicabrasil.com.br/"
+    "officialUrl": "https://www.cangurudematematicabrasil.com.br/",
+    "edition": {
+      "year": 2027,
+      "modality": "presencial",
+      "opens": "2026-11-17",
+      "examStart": "2027-03-18",
+      "examEnd": "2027-03-24",
+      "levels": ["fundamental_1", "fundamental_2", "medio_1", "medio_2", "medio_3"],
+      "enrolledBy": "escola",
+      "sourceUrl": "https://www.cangurudematematicabrasil.com.br/pt-br",
+      "verifiedAt": "2026-12-31"
+    }
   },
   {
     "slug": "cnpem-bolsas-de-verao",
@@ -728,7 +739,16 @@
     "organizer": "Comvest / Unicamp",
     "published": true,
     "description": "Ingresso na Unicamp por desempenho em olimpíadas e competições de conhecimento. Confira regras, prazos e requisitos no site oficial antes de se inscrever.",
-    "officialUrl": "https://www.comvest.unicamp.br"
+    "officialUrl": "https://www.comvest.unicamp.br",
+    "edition": {
+      "year": 2027,
+      "modality": "online",
+      "feeType": "gratuita",
+      "opens": "2026-12-01",
+      "deadline": "2027-01-08",
+      "sourceUrl": "https://www.unicamp.br/noticias/2026/12/01/unicamp-abre-inscricoes-gratuitas-para-as-vagas-olimpicas-2027/",
+      "verifiedAt": "2026-12-31"
+    }
   },
   {
     "slug": "vestibular-ita",
@@ -764,6 +784,17 @@
     "organizer": "Comvest / Unicamp",
     "published": true,
     "description": "Vestibular de ingresso na Universidade Estadual de Campinas. Confira regras, prazos e requisitos no site oficial antes de se inscrever.",
-    "officialUrl": "https://www.comvest.unicamp.br"
+    "officialUrl": "https://www.comvest.unicamp.br",
+    "edition": {
+      "year": 2027,
+      "modality": "presencial",
+      "opens": "2026-08-03",
+      "deadline": "2026-08-31",
+      "examStart": "2026-10-18",
+      "examEnd": "2026-11-30",
+      "results": "2027-01-25",
+      "sourceUrl": "https://www.unicamp.br/noticias/2026/08/03/unicamp-abre-as-inscricoes-para-o-vestibular-2027-com-dois-novos-cursos-e-duas-novas-cidades-de-prova/",
+      "verifiedAt": "2026-12-31"
+    }
   }
 ]

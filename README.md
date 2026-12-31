@@ -116,7 +116,7 @@ Para o primeiro administrador, use `scripts/grant-admin.sql`. Os perfis de demon
 ### 7. Carregar as oportunidades
 
 Entre como administrador, abra `/admin/importar`, envie `content/oportunidades.json`, confira a
-simulação e confirme. São 48 registros conferidos em 30/12/2026. Datas sem fonte ficaram vazias e
+simulação e confirme. São 48 registros conferidos em 30 e 31/12/2026. Datas sem fonte ficaram vazias e
 aparecem como "A confirmar". Revise-as periodicamente; o painel avisa quando vencem ou passam de 90
 dias sem verificação.
 
