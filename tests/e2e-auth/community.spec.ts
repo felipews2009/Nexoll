@@ -113,7 +113,8 @@ test("publica, modera, apoia, denuncia, remove com motivo e recorre", async ({ p
 });
 
 test("texto sem problema é publicado na hora", async ({ page }) => {
-  const title = `Direta ${unique()}`;
+  // Título legível: um código aleatório pode cair no filtro de "texto sem sentido".
+  const title = `Direta ${Math.floor(Math.random() * 10_000)}`;
   await newUser(page, "18_mais");
   await page.goto("/comunidade", { waitUntil: "networkidle" });
   await page.getByText("Escrever uma publicação").click();
