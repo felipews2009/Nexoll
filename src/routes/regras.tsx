@@ -26,9 +26,13 @@ function Rules() {
       </ul>
       <h2>Como funciona a moderação</h2>
       <p>
-        Toda publicação e todo comentário são analisados antes de aparecer. Há limite de envios.
-        Quem tem conta pode denunciar conteúdo e perfis. Se algo seu for removido, você vê o motivo
-        em Minhas publicações e pode pedir revisão.
+        Um filtro automático lê cada publicação e comentário. O que não mostra sinais de problema
+        aparece na hora; o que mostra (ofensas, conteúdo adulto ou violento, links, contatos,
+        propaganda ou texto sem sentido) espera a análise da moderação. O filtro pode errar, então
+        quem tem conta pode denunciar conteúdo e perfis: com denúncias de duas pessoas, o conteúdo
+        sai do ar até ser revisto. Há limite de envios, e a administração pode suspender contas que
+        descumpram as regras. Se algo seu for removido, você vê o motivo em Minhas publicações e
+        pode pedir revisão.
       </p>
       <p>Em situação de risco imediato, procure um adulto de confiança e ligue 190 ou 188 (CVV).</p>
     </LegalPage>

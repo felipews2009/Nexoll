@@ -1,17 +1,18 @@
 import { Link } from "@tanstack/react-router";
 import { AccountLink } from "./AccountLink";
 import { Brand } from "./Brand";
-import { navigation } from "./navigation";
+import type { StaffRole } from "~/domain/auth/viewer";
+import { navigationFor } from "./navigation";
 import { ThemeMenu } from "./ThemeMenu";
 
-export function SiteHeader({ signedIn }: { signedIn: boolean }) {
+export function SiteHeader({ signedIn, role }: { signedIn: boolean; role: StaffRole }) {
   return (
     <header className="border-b border-border bg-surface">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2">
         <Brand />
         <nav aria-label="Principal" className="hidden md:block">
           <ul className="flex gap-1">
-            {navigation.map(({ to, label }) => (
+            {navigationFor(role).map(({ to, label }) => (
               <li key={to}>
                 <Link
                   to={to}

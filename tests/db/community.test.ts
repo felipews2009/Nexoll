@@ -12,11 +12,11 @@ const post = `insert into public.posts (author_id, type, title, body)
               values ($1, 'dica', 'Uma dica', 'Texto')`;
 
 describe("conteúdo e privacidade", () => {
-  it("autor não se autoaprova e edição volta para a fila", () =>
+  it("autor não se autoaprova quando o filtro segura o texto", () =>
     rollback(db, async () => {
       const author = await createUser(db, "18_mais");
       await actAs(db, author);
-      await db.query(post, [author]);
+      await db.query(post.replace("'Texto'", "'seu idiota'"), [author]);
       await db.query("update public.posts set status = 'publicado'");
       expect((await db.query("select status from public.posts")).rows[0].status).toBe("pendente");
       await actAs(db, null);

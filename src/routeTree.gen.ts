@@ -25,6 +25,8 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminImportarRouteImport } from './routes/admin.importar'
 import { Route as AdminModeracaoRouteImport } from './routes/admin.moderacao'
 import { Route as AdminNovaRouteImport } from './routes/admin.nova'
+import { Route as AdminPublicacoesRouteImport } from './routes/admin.publicacoes'
+import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
 import { Route as AuthIndexRouteImport } from './routes/auth.index'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as CalendarioSlugRouteImport } from './routes/calendario.$slug'
@@ -112,6 +114,16 @@ const AdminNovaRoute = AdminNovaRouteImport.update({
   path: '/admin/nova',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminPublicacoesRoute = AdminPublicacoesRouteImport.update({
+  id: '/admin/publicacoes',
+  path: '/admin/publicacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
+  id: '/admin/usuarios',
+  path: '/admin/usuarios',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthIndexRoute = AuthIndexRouteImport.update({
   id: '/auth/',
   path: '/auth/',
@@ -159,6 +171,8 @@ export interface FileRoutesByFullPath {
   '/admin/importar': typeof AdminImportarRoute
   '/admin/moderacao': typeof AdminModeracaoRoute
   '/admin/nova': typeof AdminNovaRoute
+  '/admin/publicacoes': typeof AdminPublicacoesRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/calendario/$slug': typeof CalendarioSlugRoute
   '/oportunidades/$slug': typeof OportunidadesSlugRoute
@@ -183,6 +197,8 @@ export interface FileRoutesByTo {
   '/admin/importar': typeof AdminImportarRoute
   '/admin/moderacao': typeof AdminModeracaoRoute
   '/admin/nova': typeof AdminNovaRoute
+  '/admin/publicacoes': typeof AdminPublicacoesRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/calendario/$slug': typeof CalendarioSlugRoute
   '/oportunidades/$slug': typeof OportunidadesSlugRoute
@@ -208,6 +224,8 @@ export interface FileRoutesById {
   '/admin/importar': typeof AdminImportarRoute
   '/admin/moderacao': typeof AdminModeracaoRoute
   '/admin/nova': typeof AdminNovaRoute
+  '/admin/publicacoes': typeof AdminPublicacoesRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/calendario/$slug': typeof CalendarioSlugRoute
   '/oportunidades/$slug': typeof OportunidadesSlugRoute
@@ -234,6 +252,8 @@ export interface FileRouteTypes {
     | '/admin/importar'
     | '/admin/moderacao'
     | '/admin/nova'
+    | '/admin/publicacoes'
+    | '/admin/usuarios'
     | '/auth/callback'
     | '/calendario/$slug'
     | '/oportunidades/$slug'
@@ -258,6 +278,8 @@ export interface FileRouteTypes {
     | '/admin/importar'
     | '/admin/moderacao'
     | '/admin/nova'
+    | '/admin/publicacoes'
+    | '/admin/usuarios'
     | '/auth/callback'
     | '/calendario/$slug'
     | '/oportunidades/$slug'
@@ -282,6 +304,8 @@ export interface FileRouteTypes {
     | '/admin/importar'
     | '/admin/moderacao'
     | '/admin/nova'
+    | '/admin/publicacoes'
+    | '/admin/usuarios'
     | '/auth/callback'
     | '/calendario/$slug'
     | '/oportunidades/$slug'
@@ -307,6 +331,8 @@ export interface RootRouteChildren {
   AdminImportarRoute: typeof AdminImportarRoute
   AdminModeracaoRoute: typeof AdminModeracaoRoute
   AdminNovaRoute: typeof AdminNovaRoute
+  AdminPublicacoesRoute: typeof AdminPublicacoesRoute
+  AdminUsuariosRoute: typeof AdminUsuariosRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   CalendarioSlugRoute: typeof CalendarioSlugRoute
   OportunidadesSlugRoute: typeof OportunidadesSlugRoute
@@ -430,6 +456,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminNovaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/publicacoes': {
+      id: '/admin/publicacoes'
+      path: '/admin/publicacoes'
+      fullPath: '/admin/publicacoes'
+      preLoaderRoute: typeof AdminPublicacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/usuarios': {
+      id: '/admin/usuarios'
+      path: '/admin/usuarios'
+      fullPath: '/admin/usuarios'
+      preLoaderRoute: typeof AdminUsuariosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/': {
       id: '/auth/'
       path: '/auth'
@@ -491,6 +531,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminImportarRoute: AdminImportarRoute,
   AdminModeracaoRoute: AdminModeracaoRoute,
   AdminNovaRoute: AdminNovaRoute,
+  AdminPublicacoesRoute: AdminPublicacoesRoute,
+  AdminUsuariosRoute: AdminUsuariosRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   CalendarioSlugRoute: CalendarioSlugRoute,
   OportunidadesSlugRoute: OportunidadesSlugRoute,

@@ -56,6 +56,29 @@ export async function handleRest({ request, url, send, db, state, body }) {
         const { rows } = await run("select * from public.post_reaction_counts($1)", [body.p_posts]);
         return send(200, rows);
       }
+      if (name === "can_participate") {
+        const { rows } = await run("select public.can_participate() as out");
+        return send(200, rows[0].out);
+      }
+      if (name === "admin_list_users") {
+        const { rows } = await run("select * from public.admin_list_users($1, $2)", [
+          body.p_query,
+          body.p_page,
+        ]);
+        return send(200, rows);
+      }
+      if (name === "admin_set_moderator") {
+        await run("select public.admin_set_moderator($1, $2)", [body.p_user, body.p_on]);
+        return send(204);
+      }
+      if (name === "admin_set_suspension") {
+        await run("select public.admin_set_suspension($1, $2, $3)", [
+          body.p_user,
+          body.p_on,
+          body.p_reason,
+        ]);
+        return send(204);
+      }
       if (name === "moderate_content") {
         await run("select public.moderate_content($1, $2, $3, $4, $5)", [
           body.p_kind,
@@ -115,15 +138,19 @@ export async function handleRest({ request, url, send, db, state, body }) {
     }
     if (request.method === "POST") {
       const rows = Array.isArray(body) ? body : [body];
+      const returning = url.searchParams.get("select");
+      const created = [];
       for (const row of rows) {
         const entries = Object.entries(row);
-        await run(
+        const result = await run(
           `insert into public.${table} (${entries.map(([c]) => safe(c)).join(", ")})
-           values (${entries.map((_, i) => `$${i + 1}`).join(", ")})`,
+           values (${entries.map((_, i) => `$${i + 1}`).join(", ")})
+           ${returning ? `returning ${returning.split(",").map(safe).join(", ")}` : ""}`,
           entries.map(([, value]) => value),
         );
+        created.push(...result.rows);
       }
-      return send(201);
+      return returning ? send(201, created) : send(201);
     }
     if (request.method === "DELETE") {
       await run(`delete from public.${table}${filters(url, params)}`, params);

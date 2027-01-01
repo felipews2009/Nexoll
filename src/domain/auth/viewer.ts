@@ -16,4 +16,6 @@ export type Profile = {
 export type Viewer =
   | { status: "indisponivel" }
   | { status: "anonimo" }
-  | { status: "logado"; email: string; profile: Profile };
+  | { status: "logado"; email: string; role: StaffRole; profile: Profile };
+
+export type StaffRole = "admin" | "moderator" | null;

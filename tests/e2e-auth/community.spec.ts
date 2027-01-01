@@ -48,8 +48,10 @@ test("publica, modera, apoia, denuncia, remove com motivo e recorre", async ({ p
   await page.getByText("Escrever uma publicação").click();
   await page.getByLabel("Tipo", { exact: true }).selectOption("dica");
   await page.getByLabel("Título", { exact: true }).fill(title);
-  await page.getByLabel("Texto", { exact: true }).fill("Revise provas antigas.");
-  await page.getByRole("button", { name: "Enviar para análise" }).click();
+  await page
+    .getByLabel("Texto", { exact: true })
+    .fill("Revise provas antigas. Dúvidas em www.exemplo.com");
+  await page.getByRole("button", { name: "Publicar", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Enviada para análise");
   await expect(page.getByRole("heading", { name: title })).toHaveCount(0);
 
@@ -78,7 +80,8 @@ test("publica, modera, apoia, denuncia, remove com motivo e recorre", async ({ p
   await post.getByText("0 comentários").click();
   await post.getByLabel("Seu comentário").fill("Boa dica!");
   await post.getByRole("button", { name: "Comentar" }).click();
-  await expect(post.getByRole("status").filter({ hasText: "análise" })).toBeVisible();
+  await expect(post.getByRole("status").filter({ hasText: "publicado" })).toBeVisible();
+  await expect(post.getByText("1 comentário")).toBeVisible();
   await post.getByText("Denunciar publicação").click();
   await post.getByLabel("Motivo da denúncia").fill("Parece propaganda");
   await post.getByRole("button", { name: "Enviar denúncia" }).click();
@@ -107,6 +110,18 @@ test("publica, modera, apoia, denuncia, remove com motivo e recorre", async ({ p
 
   await staff.reload({ waitUntil: "networkidle" });
   await expect(staff.getByText("Recurso: Não é propaganda").first()).toBeVisible();
+});
+
+test("texto sem problema é publicado na hora", async ({ page }) => {
+  const title = `Direta ${unique()}`;
+  await newUser(page, "18_mais");
+  await page.goto("/comunidade", { waitUntil: "networkidle" });
+  await page.getByText("Escrever uma publicação").click();
+  await page.getByLabel("Tipo", { exact: true }).selectOption("dica");
+  await page.getByLabel("Título", { exact: true }).fill(title);
+  await page.getByLabel("Texto", { exact: true }).fill("Revise provas antigas.");
+  await page.getByRole("button", { name: "Publicar", exact: true }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
 });
 
 test("até 16 anos lê, mas não publica", async ({ page }) => {

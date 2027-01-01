@@ -17,9 +17,16 @@ export const getViewer = createServerFn({ method: "GET" }).handler(async (): Pro
   // Conta sem perfil (excluída em outro aparelho) é tratada como visitante.
   if (!row?.username) return { status: "anonimo" };
 
+  const { data: roles } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", auth.user.id);
+  const has = (role: string) => roles?.some((item) => item.role === role) ?? false;
+
   return {
     status: "logado",
     email: auth.user.email ?? "",
+    role: has("admin") ? "admin" : has("moderator") ? "moderator" : null,
     profile: {
       username: row.username,
       displayName: row.display_name ?? "Estudante",

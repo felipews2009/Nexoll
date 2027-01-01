@@ -52,6 +52,10 @@ test("sugestão vira rascunho; admin revisa, publica e importa", async ({ page, 
   await page.getByLabel("Descrição").fill("Uma competição de programação para testes.");
   await page.getByRole("button", { name: "Enviar sugestão" }).click();
   await expect(page.getByRole("status")).toContainText("Sugestão enviada");
+  await expect(page.getByRole("listitem").filter({ hasText: title })).toContainText(
+    "Aguardando análise",
+  );
+  await expect(page.getByRole("link", { name: "Admin", exact: true })).toHaveCount(0);
 
   const admin = await (await browser.newContext()).newPage();
   const email = await newUser(admin);
@@ -60,6 +64,22 @@ test("sugestão vira rascunho; admin revisa, publica e importa", async ({ page, 
   ]);
   await admin.goto("/admin", { waitUntil: "networkidle" });
   await expectAccessible(admin);
+  await expect(admin.getByRole("link", { name: "Admin", exact: true }).first()).toBeVisible();
+  await admin.getByRole("link", { name: "Usuários" }).click();
+  await expect(admin.getByRole("heading", { name: "Usuários" })).toBeVisible();
+  await admin.waitForLoadState("networkidle");
+  const other = admin.getByRole("listitem").filter({ hasText: "Suspender" }).first();
+  await other.getByLabel("Motivo da suspensão").fill("Teste de suspensão");
+  await other.getByRole("button", { name: "Suspender" }).click();
+  await expect(admin.getByText("Suspensa: Teste de suspensão")).toBeVisible();
+  await expectAccessible(admin);
+  await admin.getByRole("button", { name: "Reativar" }).click();
+  await expect(admin.getByText("Suspensa:")).toHaveCount(0);
+  await admin.getByRole("link", { name: "Publicações" }).click();
+  await expect(admin.getByRole("heading", { name: "Publicações", level: 1 })).toBeVisible();
+  await admin.waitForLoadState("networkidle");
+  await expectAccessible(admin);
+  await admin.goto("/admin", { waitUntil: "networkidle" });
   const card = admin
     .getByRole("listitem")
     .filter({ hasText: "example.org/sugerida" })

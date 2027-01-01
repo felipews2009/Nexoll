@@ -28,14 +28,14 @@ describe("proteção de menores", () => {
     }),
   );
 
-  it.each(["17", "18_mais"])("faixa %s: pode publicar, mas entra na moderação", (age) =>
+  it.each(["17", "18_mais"])("faixa %s: pode publicar", (age) =>
     rollback(db, async () => {
       const user = await createUser(db, age);
       await actAs(db, user);
       expect(await errorOf(db, goPublic, [user])).toBeNull();
       expect(await errorOf(db, post, [user])).toBeNull();
       const rows = await db.query("select status from public.posts");
-      expect(rows.rows).toEqual([{ status: "pendente" }]);
+      expect(rows.rows).toEqual([{ status: "publicado" }]);
     }),
   );
 

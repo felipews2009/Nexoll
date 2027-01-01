@@ -1,14 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { navigation } from "./navigation";
+import type { StaffRole } from "~/domain/auth/viewer";
+import { navigationFor } from "./navigation";
 
-export function BottomNav() {
+export function BottomNav({ role }: { role: StaffRole }) {
   return (
     <nav
       aria-label="Principal"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="grid grid-cols-4">
-        {navigation.map(({ to, label, Icon }) => (
+      <ul className={`grid ${role ? "grid-cols-5" : "grid-cols-4"}`}>
+        {navigationFor(role).map(({ to, label, Icon }) => (
           <li key={to}>
             <Link
               to={to}

@@ -12,7 +12,7 @@ import {
   type PostType,
 } from "~/domain/community/community";
 import { isStaff, userAction, writeError } from "./community";
-import { done } from "./session";
+import { done, type Result } from "./session";
 import { createSupabase, hasSessionCookie } from "./supabase";
 
 export type Author = { username: string; displayName: string } | null;
@@ -38,6 +38,7 @@ export type Feed = {
   available: boolean;
   signedIn: boolean;
   canPost: boolean;
+  suspended: boolean;
   staff: boolean;
   hasNext: boolean;
   posts: FeedPost[];
@@ -52,6 +53,7 @@ export const getFeed = createServerFn({ method: "GET" })
       available: false,
       signedIn: false,
       canPost: false,
+      suspended: false,
       staff: false,
       hasNext: false,
       posts: [],
@@ -62,13 +64,15 @@ export const getFeed = createServerFn({ method: "GET" })
 
     let viewerId: string | null = null;
     let canPost = false;
+    let suspended = false;
     let staff = false;
     if (hasSessionCookie()) {
       setResponseHeader("Cache-Control", "private, no-store");
       viewerId = (await supabase.auth.getUser()).data.user?.id ?? null;
       if (viewerId) {
         const profile = await supabase.rpc("my_profile");
-        canPost = canParticipate(profile.data?.age_range ?? null);
+        canPost = (await supabase.rpc("can_participate")).data === true;
+        suspended = !canPost && canParticipate(profile.data?.age_range ?? null);
         staff = await isStaff(supabase, viewerId);
       }
     }
@@ -116,6 +120,7 @@ export const getFeed = createServerFn({ method: "GET" })
       available: true,
       signedIn: viewerId !== null,
       canPost,
+      suspended,
       staff,
       hasNext: posts.data.length > feedPageSize,
       posts: page.map((post) => ({
@@ -140,14 +145,23 @@ export const getFeed = createServerFn({ method: "GET" })
     };
   });
 
+/** "published" é falso quando o filtro segurou o texto para a moderação. */
+const sent = (status: string | undefined): Result<{ published: boolean }> => ({
+  ok: true,
+  data: { published: status === "publicado" },
+});
+
 const raw = (input: Record<string, unknown>) => input;
 
 export const createPost = createServerFn({ method: "POST" })
   .validator(raw)
   .handler(({ data }) =>
     userAction(postSchema, data, async (supabase, userId, input) => {
-      const { error } = await supabase.from("posts").insert({ author_id: userId, ...input });
-      return error ? writeError(error) : done;
+      const { data: rows, error } = await supabase
+        .from("posts")
+        .insert({ author_id: userId, ...input })
+        .select("status");
+      return error ? writeError(error) : sent(rows[0]?.status);
     }),
   );
 
@@ -155,10 +169,11 @@ export const createComment = createServerFn({ method: "POST" })
   .validator(raw)
   .handler(({ data }) =>
     userAction(commentSchema, data, async (supabase, userId, input) => {
-      const { error } = await supabase
+      const { data: rows, error } = await supabase
         .from("comments")
-        .insert({ post_id: input.postId, author_id: userId, body: input.body });
-      return error ? writeError(error) : done;
+        .insert({ post_id: input.postId, author_id: userId, body: input.body })
+        .select("status");
+      return error ? writeError(error) : sent(rows[0]?.status);
     }),
   );
 

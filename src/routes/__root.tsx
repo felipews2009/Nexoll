@@ -24,8 +24,11 @@ export const Route = createRootRoute({
   // O cabeçalho não pode derrubar a página se o servidor de contas falhar.
   loader: () =>
     getViewer()
-      .then((viewer) => ({ signedIn: viewer.status === "logado" }))
-      .catch(() => ({ signedIn: false })),
+      .then((viewer) => ({
+        signedIn: viewer.status === "logado",
+        role: viewer.status === "logado" ? viewer.role : null,
+      }))
+      .catch(() => ({ signedIn: false, role: null })),
   staleTime: 60_000,
   shellComponent: Document,
   component: Root,
@@ -52,9 +55,9 @@ function Document({ children }: { children: ReactNode }) {
 }
 
 function Root() {
-  const { signedIn } = Route.useLoaderData();
+  const { signedIn, role } = Route.useLoaderData();
   return (
-    <AppShell signedIn={signedIn}>
+    <AppShell signedIn={signedIn} role={role}>
       <Outlet />
     </AppShell>
   );

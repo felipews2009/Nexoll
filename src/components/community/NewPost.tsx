@@ -16,12 +16,16 @@ export function NewPost() {
         Escrever uma publicação
       </summary>
       <p className="mb-3 text-sm text-text-muted">
-        Ela aparece depois de aprovada pela moderação. Não escreva nome completo, telefone, endereço
-        nem outros dados pessoais.
+        Ela é publicada na hora, a não ser que o filtro automático peça uma análise da moderação.
+        Não escreva nome completo, telefone, endereço nem outros dados pessoais.
       </p>
-      <ActionForm
-        submitLabel="Enviar para análise"
-        successMessage="Enviada para análise. Acompanhe em Minhas publicações."
+      <ActionForm<{ published: boolean }>
+        submitLabel="Publicar"
+        successMessage={({ published }) =>
+          published
+            ? "Publicada!"
+            : "Enviada para análise da moderação. Acompanhe em Minhas publicações."
+        }
         action={(data) => create({ data })}
       >
         <SelectField label="Tipo" name="type" placeholder="Escolha" options={options} required />

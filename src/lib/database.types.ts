@@ -34,6 +34,7 @@ export type Database = {
           status: Database["public"]["Enums"]["content_status"];
           created_at: string;
           updated_at: string;
+          held_reason: string | null;
         };
         Relationships: [
           {
@@ -59,6 +60,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["content_status"];
           created_at?: string;
           updated_at?: string;
+          held_reason?: string | null;
         };
         Update: {
           id?: string;
@@ -68,6 +70,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["content_status"];
           created_at?: string;
           updated_at?: string;
+          held_reason?: string | null;
         };
       };
       demo_awards: {
@@ -305,6 +308,12 @@ export type Database = {
           created_at?: string;
         };
       };
+      moderation_terms: {
+        Row: { pattern: string; reason: string };
+        Relationships: [];
+        Insert: { pattern: string; reason: string };
+        Update: { pattern?: string; reason?: string };
+      };
       opportunities: {
         Row: {
           id: string;
@@ -503,6 +512,7 @@ export type Database = {
           status: Database["public"]["Enums"]["content_status"];
           created_at: string;
           updated_at: string;
+          held_reason: string | null;
         };
         Relationships: [
           {
@@ -530,6 +540,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["content_status"];
           created_at?: string;
           updated_at?: string;
+          held_reason?: string | null;
         };
         Update: {
           id?: string;
@@ -541,6 +552,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["content_status"];
           created_at?: string;
           updated_at?: string;
+          held_reason?: string | null;
         };
       };
       profiles: {
@@ -766,6 +778,37 @@ export type Database = {
           created_at?: string;
         };
       };
+      suspensions: {
+        Row: { user_id: string; reason: string; created_by: string | null; created_at: string };
+        Relationships: [
+          {
+            foreignKeyName: "suspensions_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "suspensions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+        Insert: {
+          user_id: string;
+          reason: string;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          reason?: string;
+          created_by?: string | null;
+          created_at?: string;
+        };
+      };
       user_roles: {
         Row: { user_id: string; role: Database["public"]["Enums"]["app_role"] };
         Relationships: [];
@@ -807,6 +850,24 @@ export type Database = {
     };
     Functions: {
       admin_import: { Args: { p: Json }; Returns: number };
+      admin_list_users: {
+        Args: { p_query?: string; p_page?: number };
+        Returns: {
+          id: string;
+          username: string;
+          display_name: string;
+          age_range: Database["public"]["Enums"]["age_range"];
+          created_at: string;
+          role: string;
+          suspended_reason: string;
+          total_count: number;
+        }[];
+      };
+      admin_set_moderator: { Args: { p_user: string; p_on: boolean }; Returns: undefined };
+      admin_set_suspension: {
+        Args: { p_user: string; p_on: boolean; p_reason: string };
+        Returns: undefined;
+      };
       admin_upsert_opportunity: { Args: { p: Json }; Returns: string };
       appeal_moderation: { Args: { log_id: string; message: string }; Returns: undefined };
       applause_counts: {

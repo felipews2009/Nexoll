@@ -8,6 +8,8 @@ export type PendingItem = {
   id: string;
   title: string;
   body: string;
+  /** Por que o filtro automático segurou. */
+  heldReason: string | null;
   /** Versão lida pelo moderador; a decisão é recusada se o texto mudar. */
   seen: string;
 };
@@ -38,12 +40,12 @@ export const getQueue = createServerFn({ method: "GET" }).handler(
       const [posts, comments, reports, log] = await Promise.all([
         supabase
           .from("posts")
-          .select("id, title, body, updated_at")
+          .select("id, title, body, held_reason, updated_at")
           .eq("status", "pendente")
           .order("created_at"),
         supabase
           .from("comments")
-          .select("id, body, updated_at")
+          .select("id, body, held_reason, updated_at")
           .eq("status", "pendente")
           .order("created_at"),
         supabase
@@ -79,9 +81,10 @@ export const getQueue = createServerFn({ method: "GET" }).handler(
         ok: true,
         data: {
           pending: [
-            ...posts.data.map(({ updated_at, ...post }) => ({
+            ...posts.data.map(({ updated_at, held_reason, ...post }) => ({
               kind: "post" as const,
               ...post,
+              heldReason: held_reason,
               seen: updated_at,
             })),
             ...comments.data.map((comment) => ({
@@ -89,6 +92,7 @@ export const getQueue = createServerFn({ method: "GET" }).handler(
               id: comment.id,
               title: "Comentário",
               body: comment.body,
+              heldReason: comment.held_reason,
               seen: comment.updated_at,
             })),
           ],

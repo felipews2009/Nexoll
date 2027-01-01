@@ -36,7 +36,7 @@ function Comunidade() {
     <div className="mx-auto max-w-2xl space-y-5">
       <h1 className="text-3xl font-bold tracking-tight">Comunidade</h1>
       <p>
-        Tudo passa por moderação antes de aparecer. Leia as{" "}
+        Um filtro automático segura para análise o que parece fora das regras. Leia as{" "}
         <Link to="/regras" className="underline">
           regras da comunidade
         </Link>
@@ -65,7 +65,11 @@ function Comunidade() {
         </p>
       )}
       {feed.signedIn && !feed.canPost && (
-        <p>Na sua faixa etária, você pode ler e denunciar, mas ainda não publicar nem comentar.</p>
+        <p>
+          {feed.suspended
+            ? "Sua conta está suspensa: você pode ler, mas não publicar nem comentar."
+            : "Na sua faixa etária, você pode ler e denunciar, mas ainda não publicar nem comentar."}
+        </p>
       )}
       <nav aria-label="Tipo de publicação" className="flex flex-wrap gap-2">
         {[undefined, ...postTypeValues].map((type) => (

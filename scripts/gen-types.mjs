@@ -68,7 +68,7 @@ export async function generateTypes(connectionString) {
       p.prorettype::int as returns, p.proargnames as names, p.proargmodes::text[] as modes,
       coalesce(p.proallargtypes::int[], string_to_array(p.proargtypes::text, ' ')::int[]) as args
     from pg_proc p where p.pronamespace = 'public'::regnamespace
-      and p.proname in ('search_catalog', 'applause_counts', 'post_reaction_counts', 'moderate_content', 'keep_as_evidence', 'has_age', 'admin_upsert_opportunity', 'admin_import', 'my_profile', 'appeal_moderation', 'delete_my_account', 'can_participate',
+      and p.proname in ('search_catalog', 'applause_counts', 'post_reaction_counts', 'moderate_content', 'keep_as_evidence', 'has_age', 'admin_upsert_opportunity', 'admin_import', 'my_profile', 'appeal_moderation', 'delete_my_account', 'can_participate', 'admin_list_users', 'admin_set_moderator', 'admin_set_suspension',
                         'has_role') order by p.proname`);
   await db.end();
 

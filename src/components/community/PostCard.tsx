@@ -59,9 +59,11 @@ export function PostCard({ post, signedIn, canPost }: Props) {
         </ul>
         {canPost && (
           <div className="mt-3">
-            <ActionForm
+            <ActionForm<{ published: boolean }>
               submitLabel="Comentar"
-              successMessage="Comentário enviado para análise."
+              successMessage={({ published }) =>
+                published ? "Comentário publicado!" : "Comentário enviado para análise."
+              }
               action={(data) => comment({ data: { postId: post.id, ...data } })}
             >
               <TextArea label="Seu comentário" name="body" maxLength={1000} required />

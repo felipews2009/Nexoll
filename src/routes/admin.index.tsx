@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { AdminNav } from "~/components/admin/AdminNav";
 import { SuggestionCard } from "~/components/admin/SuggestionCard";
 import { buttonStyles } from "~/components/ui/buttonStyles";
+import { TextField } from "~/components/ui/TextField";
 import { requireAdmin } from "~/lib/requireAdmin";
 import { pageHead } from "~/lib/seo";
 
@@ -12,19 +15,20 @@ export const Route = createFileRoute("/admin/")({
 
 function Admin() {
   const { items, suggestions } = Route.useLoaderData();
+  const [query, setQuery] = useState("");
+  const term = query.trim().toLocaleLowerCase("pt-BR");
+  const shown = items.filter((item) => item.title.toLocaleLowerCase("pt-BR").includes(term));
   const alerts = items.filter((item) => item.published && item.alert).length;
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <h1 className="text-3xl font-bold tracking-tight">Administração</h1>
+      <AdminNav />
       <div className="flex flex-wrap gap-3">
         <Link to="/admin/nova" className={buttonStyles.accent}>
           Nova oportunidade
         </Link>
         <Link to="/admin/importar" className={buttonStyles.outline}>
           Importar arquivo
-        </Link>
-        <Link to="/admin/moderacao" className={buttonStyles.outline}>
-          Moderação
         </Link>
       </div>
       <section aria-labelledby="sugestoes" className="space-y-3">
@@ -42,8 +46,15 @@ function Admin() {
           Catálogo ({items.length})
         </h2>
         <p>{alerts} publicadas precisam de revisão.</p>
+        <div className="mt-3">
+          <TextField
+            label="Buscar no catálogo"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </div>
         <ul className="mt-3 divide-y divide-border">
-          {items.map((item) => (
+          {shown.map((item) => (
             <li key={item.slug} className="flex flex-wrap items-center gap-x-3">
               <Link
                 to="/admin/editar/$slug"

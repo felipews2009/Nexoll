@@ -34,7 +34,8 @@ function Privacy() {
         O perfil começa privado. Só quem tem 17 anos ou mais pode torná-lo público; então nome,
         escola, estado, série, texto, interesses e conquistas ficam visíveis. Publicações aprovadas
         são visíveis a todos; de quem tem perfil privado, sem nome. A moderação vê o conteúdo
-        enviado. Não há mensagens privadas.
+        enviado. A administração vê o nome de usuário, o nome exibido, a faixa de idade e a data de
+        criação das contas. Não há mensagens privadas.
       </p>
       <h2>Cookies</h2>
       <p>

@@ -4,15 +4,20 @@ import { Form } from "~/components/ui/Form";
 import { useAction } from "~/lib/useAction";
 import type { Result } from "~/server/session";
 
-type Props = {
+type Props<T> = {
   submitLabel: string;
-  successMessage: string;
-  action: (data: Record<string, FormDataEntryValue>, form: FormData) => Promise<Result>;
+  successMessage: string | ((data: NoInfer<T>) => string);
+  action: (data: Record<string, FormDataEntryValue>, form: FormData) => Promise<Result<T>>;
   children: ReactNode;
 };
 
 /** Formulário que envia, recarrega os dados, limpa os campos e confirma. */
-export function ActionForm({ submitLabel, successMessage, action, children }: Props) {
+export function ActionForm<T = undefined>({
+  submitLabel,
+  successMessage,
+  action,
+  children,
+}: Props<T>) {
   const router = useRouter();
   const state = useAction();
   const [sent, setSent] = useState(0);
@@ -23,10 +28,10 @@ export function ActionForm({ submitLabel, successMessage, action, children }: Pr
       onSubmit={(form) =>
         void state.run(
           () => action(Object.fromEntries(form), form),
-          async () => {
+          async (data) => {
             await router.invalidate();
             setSent((value) => value + 1);
-            return successMessage;
+            return typeof successMessage === "function" ? successMessage(data) : successMessage;
           },
         )
       }

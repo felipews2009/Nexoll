@@ -4,11 +4,11 @@ import { fail, withUser, type Result } from "./session";
 import type { Supabase } from "./supabase";
 
 /** Valida a entrada e roda a ação só com sessão válida. */
-export function userAction<S extends z.ZodType>(
+export function userAction<S extends z.ZodType, T = undefined>(
   schema: S,
   data: unknown,
-  run: (supabase: Supabase, userId: string, input: z.output<S>) => Promise<Result>,
-): Promise<Result> {
+  run: (supabase: Supabase, userId: string, input: z.output<S>) => Promise<Result<T>>,
+): Promise<Result<T>> {
   const parsed = schema.safeParse(data);
   if (!parsed.success) {
     return Promise.resolve(fail(parsed.error.issues[0]?.message ?? unexpectedError));
