@@ -110,16 +110,18 @@ async function main() {
   );
 
   const lines = [];
+  // Sem edição é o estado conhecido de várias: vira uma contagem, não uma lista toda semana.
+  const undated = opportunities.filter((item) => !latest.has(item.id)).length;
   for (const item of opportunities) {
     const found = [
-      ...catalogNotes(latest.get(item.id), today),
+      ...(latest.has(item.id) ? catalogNotes(latest.get(item.id), today) : []),
       ...item.links.flatMap((url) => (notes.get(url) ? [`${notes.get(url)} — ${url}`] : [])),
     ];
     if (found.length) {
       lines.push(`- **${safe(item.title)}**\n${found.map((note) => `  - ${note}`).join("\n")}`);
     }
   }
-  const summary = `Visita de ${today}: ${opportunities.length} oportunidades, ${reached} de ${urls.size} links abertos, ${lines.length} para conferir.`;
+  const summary = `Visita de ${today}: ${opportunities.length} oportunidades, ${reached} de ${urls.size} links abertos, ${lines.length} para conferir. Ainda sem datas cadastradas: ${undated}.`;
   const report = lines.length ? `${summary}\n\n${lines.join("\n")}` : `${summary} Nada a fazer.`;
   console.log(report);
   if (!GITHUB_TOKEN) return;
