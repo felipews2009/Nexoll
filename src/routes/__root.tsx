@@ -14,6 +14,8 @@ export const Route = createRootRoute({
       { title: "Nexoll" },
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      // Comprova no Google Search Console que o site é nosso. Não é segredo; não remover.
+      { name: "google-site-verification", content: "ubGOkp3BTvuji-YbPJFR21wAzcnX0J7k9ABXyWVt3dY" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
