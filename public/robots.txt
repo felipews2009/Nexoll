@@ -1,3 +1,4 @@
-# Indexação desligada até a revisão jurídica das páginas legais. Para liberar, veja o README.
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://nexoll.felipews2009b.workers.dev/sitemap.xml

@@ -130,10 +130,10 @@ Funciona mesmo antes do Supabase (o site avisa que as contas estão indisponíve
 
 As variáveis do `.env.local` entram no pacote no momento do build: se mudarem, publique de novo.
 
-## Liberar a indexação
+## Indexação
 
-Depois da revisão jurídica, troque o conteúdo de `public/robots.txt` por `Allow: /` e adicione a
-linha `Sitemap: https://SEU-ENDERECO/sitemap.xml`.
+A indexação está liberada em `public/robots.txt`. Quem publicar em outro endereço precisa trocar a
+linha `Sitemap`. Para bloquear os buscadores, use `Disallow: /`.
 
 ## Pendências conhecidas
 
