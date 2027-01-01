@@ -1,0 +1,25 @@
+name: Vigia das fontes
+on:
+  schedule:
+    # Segundas, 08:17 em Brasília.
+    - cron: "17 11 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: vigia
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/watch-sources.mjs
+        env:
+          # Valores públicos: são os mesmos que o site usa e só permitem ler o que está publicado.
+          SUPABASE_URL: https://xuspkigstmfhkdgzqyul.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_VxxQmeyfzfAJE6UYqXIlTQ_3kbMlTYy
+          GITHUB_TOKEN: ${{ github.token }}

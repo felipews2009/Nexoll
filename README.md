@@ -135,6 +135,14 @@ As variáveis do `.env.local` entram no pacote no momento do build: se mudarem, 
 A indexação está liberada em `public/robots.txt`. Quem publicar em outro endereço precisa trocar a
 linha `Sitemap`. Para bloquear os buscadores, use `Disallow: /`.
 
+## Vigia das fontes
+
+`.github/workflows/vigia.yml` roda toda segunda (ou em Actions → Vigia das fontes → Run workflow).
+Ele abre os links oficiais das oportunidades publicadas e comenta na issue "Vigia das fontes" o que
+precisa ser conferido: página fora do ar, datas novas, prazo vencido ou verificação antiga. Não
+altera o catálogo. Quem publicar com outro banco precisa trocar o endereço e a chave pública no
+workflow. O GitHub pausa tarefas agendadas após 60 dias sem atividade no repositório.
+
 ## Pendências conhecidas
 
 - Termos, Privacidade e Regras são rascunhos sem revisão jurídica. O contato neles é provisório (src/domain/legal.ts).
