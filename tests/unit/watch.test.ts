@@ -17,11 +17,18 @@ describe("vigia das fontes", () => {
     );
   });
 
+  it("site que nunca abriu vai para a conferência manual, sem alarme semanal", () => {
+    const once = compare(undefined, { status: "erro", detail: "erro 403" });
+    const twice = compare(once.state, { status: "erro", detail: "erro 403" });
+    expect(twice).toMatchObject({ note: "", manual: true });
+  });
+
   it("404 avisa na hora; outra falha, só na segunda visita", () => {
     expect(compare(undefined, { status: "sumiu", detail: "erro 404" }).note).toContain(
       "fora do ar",
     );
-    const once = compare(undefined, { status: "erro", detail: "erro 503" });
+    const worked = compare(undefined, { status: "ok", dates: [] });
+    const once = compare(worked.state, { status: "erro", detail: "erro 503" });
     expect(once.note).toBe("");
     expect(compare(once.state, { status: "erro", detail: "erro 503" }).note).toContain("2 visitas");
   });

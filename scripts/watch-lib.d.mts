@@ -5,7 +5,7 @@ export function datesIn(html: string): string[];
 export function compare(
   previous: LinkState | undefined,
   visit: Visit,
-): { state: LinkState; note: string };
+): { state: LinkState; note: string; manual?: boolean };
 export function catalogNotes(
   edition:
     | {

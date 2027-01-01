@@ -21,6 +21,8 @@ export function datesIn(html) {
   return [...new Set(found)].sort().slice(0, 60);
 }
 
+const opened = (state) => state?.dates !== undefined || state?.file !== undefined;
+
 /**
  * Compara a visita de hoje com a anterior.
  * previous: { dates?, failures?, file? } | undefined
@@ -31,6 +33,8 @@ export function compare(previous, visit) {
     const failures = (previous?.failures ?? 0) + 1;
     const state = { ...previous, failures };
     if (visit.status === "sumiu") return { state, note: `página fora do ar (${visit.detail})` };
+    // Site que nunca abriu para o robô costuma ser bloqueio a ele, não página quebrada.
+    if (!opened(previous)) return { state, note: "", manual: true };
     // Falha passageira é comum: só avisa na segunda semana seguida.
     return {
       state,

@@ -95,6 +95,7 @@ async function main() {
 
   const after = {};
   const notes = new Map();
+  const manual = [];
   const queue = [...urls];
   let reached = 0;
   await Promise.all(
@@ -102,7 +103,8 @@ async function main() {
       for (let url = queue.pop(); url; url = queue.pop()) {
         const result = await visit(url);
         if (result.status === "ok") reached += 1;
-        const { state, note } = compare(before[url], result);
+        const { state, note, manual: blocked } = compare(before[url], result);
+        if (blocked) manual.push(url);
         after[url] = state;
         notes.set(url, note);
       }
@@ -123,11 +125,18 @@ async function main() {
   }
   const summary = `Visita de ${today}: ${opportunities.length} oportunidades, ${reached} de ${urls.size} links abertos, ${lines.length} para conferir. Ainda sem datas cadastradas: ${undated}.`;
   const report = lines.length ? `${summary}\n\n${lines.join("\n")}` : `${summary} Nada a fazer.`;
+  const byHand = manual.length
+    ? `**Confira à mão de vez em quando** (o robô não consegue abrir):\n${manual
+        .sort()
+        .map((url) => `- ${url}`)
+        .join("\n")}\n\n`
+    : "";
   console.log(report);
+  console.log(byHand);
   if (!GITHUB_TOKEN) return;
 
   const state = Buffer.from(JSON.stringify(after)).toString("base64");
-  const body = `Relatório automático das fontes oficiais. O catálogo não é alterado: confira e edite na aba Admin do site.\n\n${summary}\nO relatório de cada semana vem nos comentários abaixo.\n\n<!-- estado:${state} -->`;
+  const body = `Relatório automático das fontes oficiais. O catálogo não é alterado: confira e edite na aba Admin do site.\n\n${summary}\nO relatório de cada semana vem nos comentários abaixo.\n\n${byHand}<!-- estado:${state} -->`;
   const target =
     issue ?? (await github("/issues", { method: "POST", body: JSON.stringify({ title, body }) }));
   await github(`/issues/${target.number}`, {
