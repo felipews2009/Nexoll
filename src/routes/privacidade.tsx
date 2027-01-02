@@ -39,8 +39,10 @@ function Privacy() {
       </p>
       <h2>Cookies</h2>
       <p>
-        Usamos um cookie necessário para manter você conectado. A preferência de tema fica no seu
-        navegador. Não usamos cookies de publicidade nem ferramentas de rastreamento.
+        Usamos cookies necessários para manter você conectado e, durante a criação da conta, um
+        cookie que dura até um dia e lembra a página para onde você queria voltar. A preferência de
+        tema fica no seu navegador. Não usamos cookies de publicidade nem ferramentas de
+        rastreamento.
       </p>
       <h2>Quem processa os dados</h2>
       <ul>

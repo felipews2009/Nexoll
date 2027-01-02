@@ -9,7 +9,7 @@ import { signUp } from "~/server/auth.functions";
 
 const ageOptions = ageRanges.map((value) => ({ value, label: ageRangeLabels[value] }));
 
-export function SignUpForm() {
+export function SignUpForm({ next }: { next: string }) {
   const action = useAction();
   const send = useServerFn(signUp);
   return (
@@ -18,9 +18,9 @@ export function SignUpForm() {
       {...action}
       onSubmit={(form) =>
         void action.run(
-          () => send({ data: Object.fromEntries(form) }),
-          ({ signedIn }) => {
-            if (signedIn) return window.location.assign("/conta");
+          () => send({ data: { ...Object.fromEntries(form), next } }),
+          (result) => {
+            if (result.signedIn) return window.location.assign(result.next);
             return "Se este e-mail puder ser usado, você receberá um link para confirmar a conta. Abra o link neste mesmo aparelho.";
           },
         )

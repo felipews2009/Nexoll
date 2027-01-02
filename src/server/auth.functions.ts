@@ -3,6 +3,7 @@ import { underMinimumAgeMessage } from "~/domain/auth/age";
 import { accountsUnavailable, authErrorMessage } from "~/domain/auth/messages";
 import { safeNext } from "~/domain/auth/redirect";
 import { emailSchema, passwordSchema, signInSchema, signUpSchema } from "~/domain/auth/schemas";
+import { rememberDestination } from "./destination";
 import { done, fail, withUser, type Result } from "./session";
 import { createSupabase, requestOrigin } from "./supabase";
 
@@ -13,10 +14,11 @@ const invalid = (message: string | undefined) => fail(message ?? "Confira os dad
 
 export const signUp = createServerFn({ method: "POST" })
   .validator((input: unknown) => input)
-  .handler(async ({ data }): Promise<Result<{ signedIn: boolean }>> => {
+  .handler(async ({ data }): Promise<Result<{ signedIn: boolean; next: string }>> => {
     const parsed = signUpSchema.safeParse(data);
     if (!parsed.success) return invalid(parsed.error.issues[0]?.message);
     const { email, password, ageRange } = parsed.data;
+    const next = safeNext(parsed.data.next);
     if (ageRange === "ate_12") return fail(underMinimumAgeMessage);
     const supabase = createSupabase();
     if (!supabase) return fail(accountsUnavailable);
@@ -27,7 +29,8 @@ export const signUp = createServerFn({ method: "POST" })
     });
     // Não revela se o e-mail já tem conta.
     if (error && error.code !== "user_already_exists") return fail(authErrorMessage(error.code));
-    return { ok: true, data: { signedIn: Boolean(created.session) } };
+    rememberDestination(next);
+    return { ok: true, data: { signedIn: Boolean(created.session), next } };
   });
 
 export const signIn = createServerFn({ method: "POST" })

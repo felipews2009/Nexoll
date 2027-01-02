@@ -4,6 +4,7 @@ import { RecoverForm } from "~/components/auth/RecoverForm";
 import { SignInForm } from "~/components/auth/SignInForm";
 import { SignUpForm } from "~/components/auth/SignUpForm";
 import { accountsUnavailable } from "~/domain/auth/messages";
+import { accountReason } from "~/domain/auth/reason";
 import { safeNext } from "~/domain/auth/redirect";
 import { pageHead } from "~/lib/seo";
 import { getViewer } from "~/server/viewer.functions";
@@ -20,9 +21,10 @@ export const Route = createFileRoute("/auth/")({
     ...(typeof search["next"] === "string" ? { next: safeNext(search["next"]) } : {}),
     ...(search["erro"] === "link" ? { erro: "link" as const } : {}),
   }),
-  loader: async () => {
+  loaderDeps: ({ search }) => ({ next: search.next }),
+  loader: async ({ deps }) => {
     const viewer = await getViewer().catch(() => ({ status: "indisponivel" as const }));
-    if (viewer.status === "logado") throw redirect({ to: "/conta" });
+    if (viewer.status === "logado") throw redirect({ href: deps.next ?? "/conta" });
     return { available: viewer.status !== "indisponivel" };
   },
   head: () => pageHead("Entrar", "Entre no Nexoll para organizar as suas oportunidades."),
@@ -34,10 +36,21 @@ const link = "inline-flex min-h-11 items-center px-2 font-semibold text-accent-t
 function Auth() {
   const { available } = Route.useLoaderData();
   const { modo = "entrar", next = "/conta", erro } = Route.useSearch();
+  const reason = modo === "recuperar" ? null : accountReason(next);
   return (
     <section className="mx-auto max-w-md space-y-6">
       <h1 className="text-3xl font-bold tracking-tight">{titles[modo]}</h1>
       {!available && <p>{accountsUnavailable}</p>}
+      {reason && (
+        <div className="rounded-2xl bg-surface-muted p-4">
+          <p>{reason}</p>
+          {next === "/estante" && (
+            <Link to="/estante/demonstracao" className={link}>
+              Ver uma demonstração antes
+            </Link>
+          )}
+        </div>
+      )}
       {available && (
         <>
           {erro && (
@@ -48,7 +61,7 @@ function Auth() {
             </p>
           )}
           {modo === "entrar" && <SignInForm next={next} />}
-          {modo === "criar" && <SignUpForm />}
+          {modo === "criar" && <SignUpForm next={next} />}
           {modo === "recuperar" && <RecoverForm />}
           {modo !== "recuperar" && (
             <>

@@ -11,7 +11,7 @@ import { DeleteAccount } from "./DeleteAccount";
 const options = ageRanges.map((value) => ({ value, label: ageRangeLabels[value] }));
 
 /** Para quem entrou pelo Google e ainda não informou a faixa. */
-export function AgeForm() {
+export function AgeForm({ next }: { next?: string | undefined }) {
   const router = useRouter();
   const action = useAction();
   const save = useServerFn(setAgeRange);
@@ -23,7 +23,10 @@ export function AgeForm() {
     if (ageRange === "ate_12") return;
     void action.run(
       () => save({ data: { ageRange } }),
-      () => router.invalidate(),
+      async () => {
+        if (next) window.location.assign(next);
+        else await router.invalidate();
+      },
     );
   }
 

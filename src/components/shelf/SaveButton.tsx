@@ -20,7 +20,7 @@ export function SaveButton({ opportunityId, editionId, slug, signedIn, saved }: 
   if (!signedIn) {
     return (
       <Link to="/auth" search={{ next: `/oportunidades/${slug}` }} className={buttonStyles.outline}>
-        Entrar para salvar
+        Salvar na estante
       </Link>
     );
   }

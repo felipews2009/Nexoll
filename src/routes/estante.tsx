@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { EntryCard } from "~/components/shelf/EntryCard";
 import { GoalList } from "~/components/shelf/GoalList";
+import { ShelfOverview } from "~/components/shelf/ShelfOverview";
 import { ToggleButton } from "~/components/social/ToggleButton";
 import { shelfStages, stageLabels, type ShelfStage } from "~/domain/shelf/shelf";
 import { requireViewer } from "~/lib/requireViewer";
@@ -31,6 +32,7 @@ function Estante() {
   return (
     <div className="mx-auto max-w-3xl space-y-10">
       <h1 className="text-3xl font-bold tracking-tight">Minha estante</h1>
+      <ShelfOverview items={entries} />
       {shelfStages.map((stage) => {
         const items = entries.filter((entry) => entry.stage === stage);
         return (

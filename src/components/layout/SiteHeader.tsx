@@ -12,7 +12,7 @@ export function SiteHeader({ signedIn, role }: { signedIn: boolean; role: StaffR
         <Brand />
         <nav aria-label="Principal" className="hidden md:block">
           <ul className="flex gap-1">
-            {navigationFor(role).map(({ to, label }) => (
+            {navigationFor(role, signedIn).map(({ to, label }) => (
               <li key={to}>
                 <Link
                   to={to}

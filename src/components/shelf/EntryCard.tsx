@@ -1,5 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { ItemStatus } from "~/components/shelf/ShelfOverview";
 import { buttonStyles } from "~/components/ui/buttonStyles";
 import { Form } from "~/components/ui/Form";
 import { SelectField } from "~/components/ui/SelectField";
@@ -32,6 +33,7 @@ export function EntryCard({ entry }: { entry: ShelfEntry }) {
           entry.title
         )}
       </h3>
+      {entry.stage !== "conquistas" && <ItemStatus item={entry} />}
       {entry.stage === "conquistas" && (
         <p>
           {entry.result} ({entry.year})

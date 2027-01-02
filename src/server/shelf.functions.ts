@@ -5,20 +5,16 @@ import {
   goalToggleSchema,
   idSchema,
   saveSchema,
-  type ShelfStage,
 } from "~/domain/shelf/shelf";
+import type { ShelfItem } from "~/domain/shelf/summary";
 import { unexpectedError } from "~/domain/auth/messages";
 import { done, fail, withUser, type Result } from "./session";
 import { createSupabase, hasSessionCookie } from "./supabase";
 
-export type ShelfEntry = {
-  id: string;
-  stage: ShelfStage;
+export type ShelfEntry = ShelfItem & {
   result: string;
   year: number | null;
   certificateUrl: string;
-  title: string;
-  slug: string | null;
 };
 export type Goal = { id: string; title: string; completed: boolean };
 export type Followed = { id: string; username: string | null; displayName: string | null };
@@ -41,17 +37,22 @@ export const getShelf = createServerFn({ method: "GET" }).handler(async (): Prom
 
     const opportunityIds = entries.data.map((entry) => entry.opportunity_id);
     const followedIds = follows.data.map((follow) => follow.followed_id);
-    const [opportunities, profiles] = await Promise.all([
+    const [opportunities, profiles, catalog] = await Promise.all([
       supabase.from("opportunities").select("id, title, slug").in("id", opportunityIds),
       supabase.from("profiles").select("id, username, display_name").in("id", followedIds),
+      supabase
+        .from("catalog_view")
+        .select("id, status, registration_opens_at, registration_deadline, days_left")
+        .in("id", opportunityIds),
     ]);
-    if (opportunities.error || profiles.error) return fail(loadError);
+    if (opportunities.error || profiles.error || catalog.error) return fail(loadError);
 
     return {
       ok: true,
       data: {
         entries: entries.data.map((entry) => {
           const opportunity = opportunities.data.find((o) => o.id === entry.opportunity_id);
+          const dates = catalog.data.find((o) => o.id === entry.opportunity_id);
           return {
             id: entry.id,
             stage: entry.stage,
@@ -60,6 +61,10 @@ export const getShelf = createServerFn({ method: "GET" }).handler(async (): Prom
             certificateUrl: entry.certificate_url ?? "",
             title: opportunity?.title ?? "Oportunidade fora do catálogo",
             slug: opportunity?.slug ?? null,
+            status: dates?.status ?? null,
+            opens: dates?.registration_opens_at ?? null,
+            deadline: dates?.registration_deadline ?? null,
+            daysLeft: dates?.days_left ?? null,
           };
         }),
         goals: goals.data,

@@ -16,6 +16,7 @@ export const signUpSchema = z.object({
   email,
   password: newPassword,
   ageRange: z.enum(ageRanges, "Escolha a sua faixa de idade."),
+  next: z.string().optional(),
 });
 
 export const signInSchema = z.object({

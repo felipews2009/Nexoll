@@ -16,7 +16,7 @@ export function AppShell({ children, signedIn = false, role = null }: Props) {
         {children}
       </main>
       <SiteFooter />
-      <BottomNav role={role} />
+      <BottomNav role={role} signedIn={signedIn} />
     </div>
   );
 }

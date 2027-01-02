@@ -80,7 +80,7 @@ test("visitante sem conta é levado à demonstração da estante", async ({ page
   await page.goto("/", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: "Organizar minha trajetória" }).click();
   await expect(page).toHaveURL(/\/estante\/demonstracao$/);
-  await expect(page.getByText("Demonstração com dados fictícios")).toBeVisible();
+  await expect(page.getByText("todos os itens são exemplos")).toBeVisible();
 });
 
 test("o rodapé leva à página Sobre", async ({ page }) => {
