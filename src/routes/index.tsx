@@ -24,9 +24,18 @@ export const Route = createFileRoute("/")({
 });
 
 const steps = [
-  { title: "Descubra", text: "Oportunidades com link para a fonte oficial." },
-  { title: "Organize", text: "Sua estante, suas metas e os prazos que importam para você." },
-  { title: "Celebre", text: "Registre conquistas e troque dicas com outros estudantes." },
+  {
+    title: "Descubra",
+    text: "Explore olimpíadas, bolsas, programas e outras oportunidades acadêmicas, com informações organizadas e acesso às fontes oficiais.",
+  },
+  {
+    title: "Organize",
+    text: "Monte sua estante, acompanhe prazos e organize suas metas para não perder nenhuma oportunidade.",
+  },
+  {
+    title: "Compartilhe",
+    text: "Registre suas conquistas, compartilhe experiências e troque dicas com outros estudantes.",
+  },
 ];
 
 function Home() {
