@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildCalendar } from "../../src/domain/catalog/calendar";
-import { parseSearch } from "../../src/domain/catalog/filters";
-import { deadlineText, formatDate } from "../../src/domain/catalog/labels";
+import { parseSearch, quickActive, quickFilters } from "../../src/domain/catalog/filters";
+import { closingSoon, deadlineText, formatDate, levelsText } from "../../src/domain/catalog/labels";
 
 describe("filtros na URL", () => {
   it("descarta o que não conhece", () => {
@@ -18,6 +18,36 @@ describe("filtros na URL", () => {
   });
   it("mantém página e ordem válidas", () => {
     expect(parseSearch({ pagina: "2", ordem: "az" })).toEqual({ pagina: 2, ordem: "az" });
+  });
+});
+
+describe("filtros rápidos", () => {
+  it("liga, combina com os avançados, volta à página 1 e desliga", () => {
+    const on = parseSearch({ rapido: "gratuitas", area: "Exatas", pagina: "3" });
+    expect(on).toEqual({ area: "Exatas", taxa: "gratuita" });
+    expect(parseSearch({ ...on, rapido: "gratuitas" })).toEqual({ area: "Exatas" });
+  });
+  it("só fica ativo quando o grupo é exatamente o do atalho", () => {
+    const medio = quickFilters[2];
+    expect(quickActive({ nivel: "medio_1,medio_2,medio_3" }, medio)).toBe(true);
+    expect(quickActive({ nivel: "medio_2" }, medio)).toBe(false);
+    expect(quickActive({ taxa: "gratuita,paga" }, quickFilters[1])).toBe(false);
+  });
+});
+
+describe("cartão", () => {
+  it("resume a escolaridade sem inventar", () => {
+    expect(levelsText([])).toBe("A confirmar");
+    expect(levelsText(["medio_3", "medio_1", "medio_2", "superior"])).toBe(
+      "Ensino médio, Superior",
+    );
+    expect(levelsText(["medio_1", "medio_2"])).toBe("Médio (1º e 2º ano)");
+  });
+  it("avisa urgência só em inscrição aberta perto do fim", () => {
+    expect(closingSoon("aberto", 7)).toBe(true);
+    expect(closingSoon("aberto", 8)).toBe(false);
+    expect(closingSoon("aberto", null)).toBe(false);
+    expect(closingSoon("em_breve", 2)).toBe(false);
   });
 });
 

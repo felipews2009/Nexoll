@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ActiveFilters } from "~/components/catalog/ActiveFilters";
 import { FilterForm } from "~/components/catalog/FilterForm";
 import { OpportunityCard } from "~/components/catalog/OpportunityCard";
 import { Pagination } from "~/components/catalog/Pagination";
@@ -32,19 +33,10 @@ function Explorar() {
           Sugira uma oportunidade
         </Link>
       </p>
-      <div className="mt-4 grid items-start gap-6 md:grid-cols-[18rem_1fr]">
-        <details className="md:hidden">
-          <summary className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-border font-semibold">
-            Busca e filtros
-          </summary>
-          <div className="pt-3">
-            <FilterForm key={JSON.stringify(search)} search={search} />
-          </div>
-        </details>
-        <div className="hidden md:block">
-          <FilterForm key={JSON.stringify(search)} search={search} />
-        </div>
-        <section aria-labelledby="resultados" className="min-w-0">
+      <div className="mt-4">
+        <FilterForm key={JSON.stringify(search)} search={search} />
+        <ActiveFilters search={search} />
+        <section aria-labelledby="resultados" className="mt-6 min-w-0">
           <div role="status">
             <h2 id="resultados" className="font-semibold">
               {total === 1 ? "1 oportunidade" : `${total} oportunidades`}
@@ -65,7 +57,7 @@ function Explorar() {
               )}
             </p>
           )}
-          <ul className="mt-3 grid gap-4 lg:grid-cols-2">
+          <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <li key={item.id}>
                 <OpportunityCard item={item} />

@@ -6,7 +6,7 @@ import {
   type Detail,
 } from "~/domain/catalog/detail";
 import {
-  feeLabels,
+  feeText,
   formatDate,
   levelLabels,
   modalityLabels,
@@ -22,19 +22,13 @@ function examText(detail: Detail) {
     : start;
 }
 
-function feeText(detail: Detail) {
-  const label = feeLabels[detail.fee];
-  if (detail.feeAmount === null) return label;
-  return `${label} (R$ ${detail.feeAmount.toFixed(2).replace(".", ",")})`;
-}
-
 export function DetailFacts({ detail }: { detail: Detail }) {
   const facts: [string, string][] = [
     ["Inscrições abrem", formatDate(detail.opens)],
     ["Prazo de inscrição", formatDate(detail.deadline)],
     ["Prova", examText(detail)],
     ["Resultado", formatDate(detail.results)],
-    ["Taxa", feeText(detail)],
+    ["Taxa", feeText(detail.fee, detail.feeAmount)],
     ["Modalidade", modalityLabels[detail.modality]],
     ["Abrangência", detail.scope ? (scopeLabels[detail.scope] ?? detail.scope) : unconfirmed],
     [

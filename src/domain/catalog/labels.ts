@@ -40,6 +40,31 @@ export const levelLabels: Record<Level, string> = {
 
 export const unconfirmed = "A confirmar";
 
+const medio: Partial<Record<Level, string>> = { medio_1: "1º", medio_2: "2º", medio_3: "3º" };
+
+/** Resumo curto da escolaridade para o cartão; os três anos do médio viram um item só. */
+export function levelsText(values: readonly string[]) {
+  const known = (Object.keys(levelLabels) as Level[]).filter((level) => values.includes(level));
+  const years = known.flatMap((level) => medio[level] ?? []);
+  const parts = known.flatMap((level) => {
+    if (!medio[level]) return [levelLabels[level]];
+    if (medio[level] !== years[0]) return [];
+    if (years.length === 3) return ["Ensino médio"];
+    return [`Médio (${years.join(" e ")} ano)`];
+  });
+  return parts.join(", ") || unconfirmed;
+}
+
+export function feeText(fee: Fee, amount: number | null) {
+  if (amount === null) return feeLabels[fee];
+  return `${feeLabels[fee]} (R$ ${amount.toFixed(2).replace(".", ",")})`;
+}
+
+/** Aviso de urgência: só para inscrição aberta com prazo em até 7 dias. */
+export function closingSoon(status: Status, daysLeft: number | null) {
+  return status === "aberto" && daysLeft !== null && daysLeft <= 7;
+}
+
 /** Formata "AAAA-MM-DD" sem passar por Date, para o fuso não mudar o dia. */
 export function formatDate(value: string | null | undefined) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");

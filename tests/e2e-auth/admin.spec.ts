@@ -103,7 +103,7 @@ test("sugestão vira rascunho; admin revisa, publica e importa", async ({ page, 
   await expect(admin.getByRole("status")).toContainText("Salvo");
 
   await page.reload();
-  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
 
   const slug = `importada-${unique()}`;
   await admin.goto("/admin/importar", { waitUntil: "networkidle" });

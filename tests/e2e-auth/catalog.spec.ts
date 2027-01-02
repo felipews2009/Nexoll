@@ -47,17 +47,37 @@ test("pagina de 12 em 12 e não mostra rascunhos", async ({ page }) => {
 
 test("filtra e busca, guardando tudo na URL", async ({ page }) => {
   await page.goto("/explorar", { waitUntil: "networkidle" });
-  if (await page.getByText("Busca e filtros").isVisible())
-    await page.getByText("Busca e filtros").click();
-  const form = page.getByRole("search").filter({ visible: true });
+  const form = page.getByRole("search");
   await form.getByLabel("Buscar").fill("olimpiada");
+  await form.getByText("Filtros avançados").click();
   await form.locator("summary", { hasText: "Situação" }).click();
   await form.getByLabel("Inscrições abertas").check();
-  await form.getByRole("button", { name: "Aplicar" }).click();
+  await form.getByRole("button", { name: "Aplicar filtros" }).click();
   await expect(page).toHaveURL(/q=olimpiada.*status=aberto/);
   await expect(page.getByRole("heading", { name: "1 oportunidade" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("link", { name: "Olimpíada Aberta" })).toBeVisible();
+});
+
+test("filtros rápidos combinam entre si, aparecem como ativos e saem de uma vez", async ({
+  page,
+}) => {
+  await page.goto("/explorar", { waitUntil: "networkidle" });
+  await page.getByRole("search").getByLabel("Buscar").fill("olimpiada");
+  const open = page.getByRole("button", { name: "Inscrições abertas" });
+  await open.click();
+  await expect(page).toHaveURL(/q=olimpiada.*status=aberto/);
+  await expect(open).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "1 oportunidade" })).toBeVisible();
+  await expect(page.getByRole("article")).toContainText("10/05/2099");
+  await page.getByRole("button", { name: "Online" }).click();
+  await expect(page).toHaveURL(/modalidade=online/);
+  await expect(page).toHaveURL(/status=aberto/);
+  await page.getByRole("link", { name: "Online, remover filtro" }).click();
+  await expect(page).not.toHaveURL(/modalidade/);
+  await page.getByRole("link", { name: "Limpar tudo" }).click();
+  await expect(page).toHaveURL(/\/explorar$/);
+  await expect(page.getByRole("heading", { name: "14 oportunidades" })).toBeVisible();
 });
 
 test("detalhe aberto oferece calendário; encerrado não parece aberto", async ({ page }) => {
@@ -85,7 +105,11 @@ test("catálogo e detalhe sem violações de acessibilidade e sem rolagem latera
 }) => {
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
-    for (const path of ["/explorar", "/oportunidades/olimpiada-aberta"]) {
+    for (const path of [
+      "/explorar",
+      "/explorar?status=aberto&taxa=gratuita",
+      "/oportunidades/olimpiada-aberta",
+    ]) {
       await page.goto(path);
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])

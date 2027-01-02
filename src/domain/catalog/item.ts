@@ -14,6 +14,9 @@ export type CatalogItem = {
   areas: Area[];
   modality: Modality;
   fee: Fee;
+  feeAmount: number | null;
+  levels: string[];
+  verifiedAt: string | null;
   status: Status;
   opens: string | null;
   deadline: string | null;
@@ -31,6 +34,9 @@ export function toItem(row: Row): CatalogItem {
     areas: row.areas ?? [],
     modality: row.modality ?? "a_confirmar",
     fee: row.fee_type ?? "a_confirmar",
+    feeAmount: row.fee_amount,
+    levels: row.levels ?? [],
+    verifiedAt: row.verified_at,
     status: row.status ?? "a_confirmar",
     opens: row.registration_opens_at,
     deadline: row.registration_deadline,
