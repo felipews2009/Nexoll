@@ -3,7 +3,12 @@ import { fieldStyle } from "~/components/ui/fieldStyles";
 import { progressLabels, shelfStatuses, type ShelfStatus } from "~/domain/shelf/shelf";
 import type { Collection, ShelfEntry } from "~/server/shelf.functions";
 
-export type ShelfSearch = { status?: ShelfStatus; colecao?: string };
+export type ShelfSearch = {
+  status?: ShelfStatus;
+  colecao?: string;
+  aba?: "calendario";
+  mes?: string;
+};
 
 type Props = { search: ShelfSearch; collections: Collection[]; entries: ShelfEntry[] };
 

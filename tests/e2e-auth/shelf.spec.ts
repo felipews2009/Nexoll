@@ -109,7 +109,7 @@ test("salva, leva à sala de troféus, cria metas, e outra pessoa segue e aplaud
   await title.click();
   await item.getByLabel("Nome da coleção").fill("Matemática");
   await item.getByRole("button", { name: "Salvar nome" }).click();
-  await expect(page.getByText("Matemática").first()).toBeVisible();
+  await expect(page.locator("summary", { hasText: "Matemática" }).first()).toBeVisible();
   const renamed = page.getByRole("listitem").filter({ hasText: "Salvar nome" }).first();
   await renamed.getByRole("button", { name: "Excluir coleção" }).click();
   await renamed.getByRole("button", { name: "Confirmar exclusão" }).click();

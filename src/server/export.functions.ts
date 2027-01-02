@@ -11,6 +11,8 @@ export const exportData = createServerFn({ method: "POST" }).handler(
         estante: supabase.from("shelf_entries").select("*").eq("user_id", id),
         colecoes: supabase.from("shelf_collections").select("*").eq("user_id", id),
         itens_das_colecoes: supabase.from("collection_entries").select("*").eq("user_id", id),
+        lembretes: supabase.from("reminder_settings").select("*").eq("user_id", id),
+        lembretes_vistos: supabase.from("reminder_reads").select("*").eq("user_id", id),
         metas: supabase.from("goals").select("*").eq("user_id", id),
         sugestoes: supabase.from("suggestions").select("*").eq("user_id", id),
         publicacoes: supabase.from("posts").select("*").eq("author_id", id),

@@ -94,6 +94,41 @@ export type Database = {
           held_reason?: string | null;
         };
       };
+      date_changes: {
+        Row: {
+          id: number;
+          opportunity_id: string;
+          field: string;
+          old_date: string | null;
+          new_date: string | null;
+          changed_at: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "date_changes_opportunity_id_fkey";
+            columns: ["opportunity_id"];
+            isOneToOne: false;
+            referencedRelation: "opportunities";
+            referencedColumns: ["id"];
+          },
+        ];
+        Insert: {
+          id: number;
+          opportunity_id: string;
+          field: string;
+          old_date?: string | null;
+          new_date?: string | null;
+          changed_at?: string;
+        };
+        Update: {
+          id?: number;
+          opportunity_id?: string;
+          field?: string;
+          old_date?: string | null;
+          new_date?: string | null;
+          changed_at?: string;
+        };
+      };
       demo_awards: {
         Row: { id: string; username: string; title: string; result: string; year: number };
         Relationships: [
@@ -631,6 +666,71 @@ export type Database = {
         ];
         Insert: { owner_id: string; kind: string; created_at?: string };
         Update: { owner_id?: string; kind?: string; created_at?: string };
+      };
+      reminder_reads: {
+        Row: {
+          user_id: string;
+          opportunity_id: string;
+          deadline: string;
+          days: number;
+          created_at: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reminder_reads_opportunity_id_fkey";
+            columns: ["opportunity_id"];
+            isOneToOne: false;
+            referencedRelation: "opportunities";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reminder_reads_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+        Insert: {
+          user_id: string;
+          opportunity_id: string;
+          deadline: string;
+          days: number;
+          created_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          opportunity_id?: string;
+          deadline?: string;
+          days?: number;
+          created_at?: string;
+        };
+      };
+      reminder_settings: {
+        Row: { user_id: string; enabled: boolean; seven: boolean; three: boolean; one: boolean };
+        Relationships: [
+          {
+            foreignKeyName: "reminder_settings_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+        Insert: {
+          user_id: string;
+          enabled?: boolean;
+          seven?: boolean;
+          three?: boolean;
+          one?: boolean;
+        };
+        Update: {
+          user_id?: string;
+          enabled?: boolean;
+          seven?: boolean;
+          three?: boolean;
+          one?: boolean;
+        };
       };
       reports: {
         Row: {

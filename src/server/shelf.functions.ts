@@ -7,6 +7,7 @@ import {
   saveSchema,
   statusSchema,
 } from "~/domain/shelf/shelf";
+import type { Area, Category } from "~/domain/taxonomy";
 import type { ShelfItem } from "~/domain/shelf/summary";
 import { unexpectedError } from "~/domain/auth/messages";
 import { done, fail, withUser, type Result } from "./session";
@@ -15,6 +16,9 @@ import { createSupabase, hasSessionCookie } from "./supabase";
 export type Collection = { id: string; name: string };
 export type ShelfEntry = ShelfItem & {
   collectionIds: string[];
+  opportunityId: string;
+  category: Category | null;
+  areas: Area[];
   result: string;
   year: number | null;
   certificateUrl: string;
@@ -54,7 +58,9 @@ export const getShelf = createServerFn({ method: "GET" }).handler(async (): Prom
       supabase.from("profiles").select("id, username, display_name").in("id", followedIds),
       supabase
         .from("catalog_view")
-        .select("id, status, registration_opens_at, registration_deadline, days_left")
+        .select(
+          "id, status, registration_opens_at, registration_deadline, days_left, category, areas",
+        )
         .in("id", opportunityIds),
     ]);
     if (opportunities.error || profiles.error || catalog.error) return fail(loadError);
@@ -71,6 +77,9 @@ export const getShelf = createServerFn({ method: "GET" }).handler(async (): Prom
             collectionIds: members.data
               .filter((member) => member.entry_id === entry.id)
               .map((member) => member.collection_id),
+            opportunityId: entry.opportunity_id,
+            category: dates?.category ?? null,
+            areas: dates?.areas ?? [],
             result: entry.result ?? "",
             year: entry.year,
             certificateUrl: entry.certificate_url ?? "",

@@ -19,8 +19,8 @@ function Privacy() {
           interesses.
         </li>
         <li>
-          O que você cria: estante, coleções, metas, conquistas, links, publicações, comentários,
-          apoios, aplausos, quem você segue e denúncias.
+          O que você cria: estante, coleções, preferências de lembretes, metas, conquistas, links,
+          publicações, comentários, apoios, aplausos, quem você segue e denúncias.
         </li>
         <li>Decisões de moderação sobre o seu conteúdo e os recursos que você enviar.</li>
       </ul>

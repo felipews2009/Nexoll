@@ -8,16 +8,21 @@ function safe(name) {
 function filters(url, params) {
   const parts = [];
   for (const [key, value] of url.searchParams) {
-    if (["select", "order", "limit", "offset"].includes(key)) continue;
+    if (["select", "order", "limit", "offset", "on_conflict"].includes(key)) continue;
     const list = /^in\.\((.*)\)$/.exec(value);
     if (list) {
       params.push(list[1] ? list[1].split(",").map((item) => item.replace(/^"|"$/g, "")) : []);
       parts.push(`${safe(key)}::text = any($${params.length})`);
       continue;
     }
-    if (!value.startsWith("eq.")) throw new Error(`filtro não simulado: ${value}`);
-    params.push(value.slice(3));
-    parts.push(`${safe(key)} = $${params.length}`);
+    const [, operator, operand] = /^(eq|neq|gte)\.(.*)$/.exec(value) ?? [];
+    if (!operator) {
+      if (key === "on_conflict") continue;
+      throw new Error(`filtro não simulado: ${value}`);
+    }
+    params.push(operand);
+    const sql = { eq: "=", neq: "<>", gte: ">=" }[operator];
+    parts.push(`${safe(key)} ${sql} $${params.length}`);
   }
   return parts.length ? ` where ${parts.join(" and ")}` : "";
 }
@@ -123,9 +128,15 @@ export async function handleRest({ request, url, send, db, state, body }) {
         `select to_jsonb(t) as row from (select ${columns} from public.${table}${where}${sort}${top}) t`,
         params,
       );
+      const headers = {};
+      if ((request.headers.prefer ?? "").includes("count=exact")) {
+        const total = await run(`select count(*)::int as n from public.${table}${where}`, params);
+        headers["content-range"] = `0-${Math.max(rows.length - 1, 0)}/${total.rows[0].n}`;
+      }
       return send(
         200,
         rows.map((item) => item.row),
+        headers,
       );
     }
     if (request.method === "PATCH") {
@@ -142,9 +153,13 @@ export async function handleRest({ request, url, send, db, state, body }) {
       const created = [];
       for (const row of rows) {
         const entries = Object.entries(row);
+        // "Criar ou atualizar" (upsert) pela coluna informada.
+        const key = url.searchParams.get("on_conflict");
+        const merge = (request.headers.prefer ?? "").includes("merge-duplicates") && key;
         const result = await run(
           `insert into public.${table} (${entries.map(([c]) => safe(c)).join(", ")})
            values (${entries.map((_, i) => `$${i + 1}`).join(", ")})
+           ${merge ? `on conflict (${safe(key)}) do update set ${entries.map(([c]) => `${safe(c)} = excluded.${safe(c)}`).join(", ")}` : ""}
            ${returning ? `returning ${returning.split(",").map(safe).join(", ")}` : ""}`,
           entries.map(([, value]) => value),
         );
