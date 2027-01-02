@@ -22,6 +22,10 @@
   --accent-text: light-dark(#9a4a00, #ffb066);
 
   --focus: light-dark(#1d5fd6, #8fb8ff);
+
+  /* Cores da logo. */
+  --logo-ink: light-dark(#021b3a, #f9fafc);
+  --logo-orange: #f78208;
 }
 
 :root[data-theme="light"] {
