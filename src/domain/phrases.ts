@@ -1,0 +1,55 @@
+/** Frases próprias do Nexoll, sem atribuição a autores: não há citação para conferir. */
+export const phrases = [
+  "Toda grande jornada começa com uma inscrição que você decidiu fazer.",
+  "Estudar é abrir portas que hoje você ainda nem enxerga.",
+  "Uma oportunidade só muda a sua história quando você chega até ela.",
+  "O conhecimento é o caminho mais longo e o que leva mais longe.",
+  "Cada página lida aumenta o tamanho do seu universo.",
+  "Você não precisa saber tudo hoje. Precisa dar o próximo passo.",
+  "Errar uma questão é descobrir onde crescer.",
+  "O seu lugar de partida não define até onde você pode chegar.",
+  "Curiosidade é o primeiro sinal de que algo grande está começando.",
+  "Um pouco todo dia vence muito de vez em quando.",
+  "Há um universo de possibilidades esperando alguém com a sua vontade.",
+  "Quem pergunta avança duas vezes: aprende e ajuda quem ficou com a mesma dúvida.",
+  "A prova passa, mas o que você aprendeu para ela fica.",
+  "Sonhos ganham forma quando entram no calendário.",
+  "Participar já é uma forma de descobrir do que você é capaz.",
+  "Aprender conecta quem você é a quem você quer ser.",
+  "Nenhuma dúvida é pequena quando ela abre um entendimento novo.",
+  "O prazo de hoje pode ser a conquista de amanhã.",
+  "Compare-se com quem você era ontem.",
+  "Uma olimpíada, um curso, uma bolsa: qualquer um pode ser o começo.",
+  "Disciplina é cuidar hoje do futuro que você quer.",
+  "Dividir o que se aprende faz o conhecimento crescer.",
+  "O não de uma seleção é só o endereço errado por enquanto.",
+  "Descansar também faz parte de quem quer ir longe.",
+  "Toda área tem uma porta de entrada. Experimente bater.",
+  "Seu talento precisa de um encontro com a oportunidade.",
+  "Começar sem ter certeza é mais útil do que esperar por ela.",
+  "Cada tentativa deixa você mais preparado que a anterior.",
+  "Estudar é uma conversa com quem pensou antes de você.",
+  "O futuro fica mais perto a cada coisa nova que você entende.",
+  "Grandes descobertas começam com um simples “por quê?”.",
+  "Você pode gostar de uma matéria que ainda nem conhece.",
+  "Anote a meta, divida em passos e celebre cada um.",
+  "Pedir ajuda é parte do estudo, não o contrário dele.",
+  "Conhecer gente que estuda com você encurta o caminho.",
+  "Uma fonte confiável vale mais que dez boatos sobre o edital.",
+  "Conquista pequena também merece lugar na estante.",
+  "A dificuldade de agora é o treino do que vem depois.",
+  "Ninguém nasce sabendo, e essa é a melhor notícia.",
+  "O mundo é grande. A educação é um jeito de atravessá-lo.",
+  "Quinze minutos de atenção valem o começo de hoje.",
+  "Seu caminho não precisa parecer com o de ninguém.",
+  "Ler o edital com calma também é estudar.",
+  "Persistir é voltar ao problema com uma ideia nova.",
+  "A estrela que você procura pode estar a uma inscrição de distância.",
+];
+
+/** A mesma frase para todo mundo durante o dia, trocada à meia-noite de Brasília. */
+export function phraseOfDay(now: Date) {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(now);
+  const index = Math.floor(Date.parse(day) / 86_400_000) % phrases.length;
+  return phrases[index] ?? "";
+}

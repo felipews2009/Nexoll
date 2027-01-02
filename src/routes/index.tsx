@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookshelf } from "~/components/illustrations/Bookshelf";
 import { OpportunityCard } from "~/components/catalog/OpportunityCard";
 import { buttonStyles } from "~/components/ui/buttonStyles";
+import { phraseOfDay } from "~/domain/phrases";
 import { categories } from "~/domain/taxonomy";
 import { pageHead } from "~/lib/seo";
 import { searchCatalog } from "~/server/catalog.functions";
@@ -13,10 +14,12 @@ export const Route = createFileRoute("/")({
       "Descubra olimpíadas, vestibulares, bolsas e programas, organize seus prazos e celebre suas conquistas.",
     ),
   // Destaques nunca incluem encerradas. Se o catálogo falhar, a página inicial continua.
-  loader: () =>
-    searchCatalog({ data: { status: "aberto,em_breve" } })
+  loader: async () => ({
+    phrase: phraseOfDay(new Date()),
+    highlights: await searchCatalog({ data: { status: "aberto,em_breve" } })
       .then((page) => page.items.slice(0, 3))
       .catch(() => []),
+  }),
   component: Home,
 });
 
@@ -27,7 +30,7 @@ const steps = [
 ];
 
 function Home() {
-  const highlights = Route.useLoaderData();
+  const { highlights, phrase } = Route.useLoaderData();
   return (
     <>
       <section className="grid items-center gap-8 md:grid-cols-2">
@@ -48,6 +51,18 @@ function Home() {
           </div>
         </div>
         <Bookshelf className="w-full" />
+      </section>
+
+      <section
+        aria-labelledby="frase-do-dia"
+        className="mt-10 rounded-2xl bg-surface-muted p-6 text-center"
+      >
+        <h2 id="frase-do-dia" className="text-sm font-semibold text-accent-text">
+          Frase do dia
+        </h2>
+        <p className="mx-auto mt-2 max-w-2xl text-xl font-semibold text-balance md:text-2xl">
+          {phrase}
+        </p>
       </section>
 
       {highlights.length > 0 && (
