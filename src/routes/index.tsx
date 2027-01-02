@@ -36,10 +36,11 @@ function Home() {
       <section className="grid items-center gap-8 md:grid-cols-2">
         <div>
           <h1 className="text-4xl leading-tight font-extrabold tracking-tight md:text-5xl">
-            Seu próximo passo pode começar na estante.
+            Descubra oportunidades que podem transformar sua trajetória
           </h1>
           <p className="mt-4 max-w-prose text-text-muted">
-            Oportunidades acadêmicas em um só lugar, com prazos claros e link para a fonte oficial.
+            Encontre olimpíadas, programas, bolsas e outras oportunidades acadêmicas em um só lugar.
+            Explore novas possibilidades e descubra até onde você pode chegar.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/explorar" className={buttonStyles.accent}>
