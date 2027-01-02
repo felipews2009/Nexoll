@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 const pages = [
   "/",
   "/explorar",
+  "/sobre",
   "/estante/demonstracao",
   "/comunidade",
   "/auth",
@@ -80,6 +81,12 @@ test("visitante sem conta é levado à demonstração da estante", async ({ page
   await page.getByRole("link", { name: "Organizar minha trajetória" }).click();
   await expect(page).toHaveURL(/\/estante\/demonstracao$/);
   await expect(page.getByText("Demonstração com dados fictícios")).toBeVisible();
+});
+
+test("o rodapé leva à página Sobre", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("contentinfo").getByRole("link", { name: "Sobre o Nexoll" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sobre o Nexoll" })).toBeVisible();
 });
 
 test("endereço inexistente responde 404 em português", async ({ page }) => {

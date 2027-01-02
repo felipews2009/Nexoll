@@ -1,3 +1,4 @@
+import { reportLink } from "~/domain/legal";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { SaveButton } from "~/components/shelf/SaveButton";
 import { DetailFacts } from "~/components/catalog/DetailFacts";
@@ -143,6 +144,17 @@ function Opportunity() {
           </a>
         )}
         <p>Datas e regras podem mudar. Confirme sempre na página oficial.</p>
+        <p>
+          <a
+            href={reportLink(
+              `Nexoll: informação incorreta em ${detail.title}`,
+              `Oportunidade: ${detail.title} (/oportunidades/${detail.slug})\nO que está errado:\n`,
+            )}
+            className="inline-flex min-h-11 items-center underline"
+          >
+            Reportar informação incorreta
+          </a>
+        </p>
       </footer>
     </article>
   );

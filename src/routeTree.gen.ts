@@ -19,6 +19,7 @@ import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as RegrasRouteImport } from './routes/regras'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as SugerirRouteImport } from './routes/sugerir'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -83,6 +84,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SugerirRoute = SugerirRouteImport.update({
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre': typeof SobreRoute
   '/sugerir': typeof SugerirRoute
   '/termos': typeof TermosRoute
   '/admin/importar': typeof AdminImportarRoute
@@ -199,6 +206,7 @@ export interface FileRoutesByTo {
   '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre': typeof SobreRoute
   '/sugerir': typeof SugerirRoute
   '/termos': typeof TermosRoute
   '/admin/importar': typeof AdminImportarRoute
@@ -227,6 +235,7 @@ export interface FileRoutesById {
   '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre': typeof SobreRoute
   '/sugerir': typeof SugerirRoute
   '/termos': typeof TermosRoute
   '/admin/importar': typeof AdminImportarRoute
@@ -256,6 +265,7 @@ export interface FileRouteTypes {
     | '/regras'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/sobre'
     | '/sugerir'
     | '/termos'
     | '/admin/importar'
@@ -283,6 +293,7 @@ export interface FileRouteTypes {
     | '/regras'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/sobre'
     | '/sugerir'
     | '/termos'
     | '/admin/importar'
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/regras'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/sobre'
     | '/sugerir'
     | '/termos'
     | '/admin/importar'
@@ -338,6 +350,7 @@ export interface RootRouteChildren {
   RegrasRoute: typeof RegrasRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SobreRoute: typeof SobreRoute
   SugerirRoute: typeof SugerirRoute
   TermosRoute: typeof TermosRoute
   AdminImportarRoute: typeof AdminImportarRoute
@@ -425,6 +438,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sugerir': {
@@ -546,6 +566,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegrasRoute: RegrasRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SobreRoute: SobreRoute,
   SugerirRoute: SugerirRoute,
   TermosRoute: TermosRoute,
   AdminImportarRoute: AdminImportarRoute,
