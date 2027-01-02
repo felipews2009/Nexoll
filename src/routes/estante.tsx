@@ -1,16 +1,29 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { CollectionManager } from "~/components/shelf/CollectionManager";
+import { ShelfFilters, type ShelfSearch } from "~/components/shelf/ShelfFilters";
 import { EntryCard } from "~/components/shelf/EntryCard";
 import { GoalList } from "~/components/shelf/GoalList";
 import { ShelfOverview } from "~/components/shelf/ShelfOverview";
 import { ToggleButton } from "~/components/social/ToggleButton";
-import { shelfStages, stageLabels, type ShelfStage } from "~/domain/shelf/shelf";
+import {
+  groupLabels,
+  groupOf,
+  shelfGroups,
+  shelfStatuses,
+  type ShelfGroup,
+} from "~/domain/shelf/shelf";
 import { requireViewer } from "~/lib/requireViewer";
 import { pageHead } from "~/lib/seo";
 import { getShelf } from "~/server/shelf.functions";
 import { setFollow } from "~/server/social.functions";
 
 export const Route = createFileRoute("/estante")({
+  validateSearch: (raw: Record<string, unknown>): ShelfSearch => {
+    const status = shelfStatuses.find((item) => item === raw["status"]);
+    const colecao = typeof raw["colecao"] === "string" ? raw["colecao"] : "";
+    return { ...(status ? { status } : {}), ...(colecao ? { colecao } : {}) };
+  },
   loader: async () => {
     await requireViewer("/estante");
     return getShelf();
@@ -19,33 +32,60 @@ export const Route = createFileRoute("/estante")({
   component: Estante,
 });
 
-const emptyText: Record<ShelfStage, string> = {
+const emptyText: Record<ShelfGroup, string> = {
   radar: "Nada salvo ainda. Use “Salvar na estante” na página de uma oportunidade.",
-  andamento: "Mova para cá o que você já está fazendo.",
+  andamento: "O que estiver com status “Inscrito” ou “Em preparação” aparece aqui.",
   conquistas: "Seus resultados aparecem aqui.",
+  fora: "",
 };
 
 function Estante() {
-  const { entries, goals, following } = Route.useLoaderData();
+  const { entries, collections, goals, following } = Route.useLoaderData();
+  const search = Route.useSearch();
   const follow = useServerFn(setFollow);
+  // Coleção excluída ou endereço antigo: o filtro é ignorado.
+  const colecao = collections.some((item) => item.id === search.colecao)
+    ? search.colecao
+    : undefined;
+  const filtering = Boolean(search.status || colecao);
+  const shown = entries.filter(
+    (entry) =>
+      (!search.status || entry.progress === search.status) &&
+      (!colecao || entry.collectionIds.includes(colecao)),
+  );
 
   return (
-    <div className="mx-auto max-w-3xl space-y-10">
+    <div className="mx-auto max-w-3xl space-y-8">
       <h1 className="text-3xl font-bold tracking-tight">Minha estante</h1>
       <ShelfOverview items={entries} />
-      {shelfStages.map((stage) => {
-        const items = entries.filter((entry) => entry.stage === stage);
+      <CollectionManager collections={collections} entries={entries} />
+      <ShelfFilters
+        search={colecao ? { ...search, colecao } : { ...search, colecao: "" }}
+        collections={collections}
+        entries={entries}
+      />
+      {filtering && (
+        <p role="status">
+          {shown.length === 0
+            ? "Nenhuma oportunidade com esses filtros."
+            : `Mostrando ${shown.length} de ${entries.length}.`}
+        </p>
+      )}
+      {shelfGroups.map((group) => {
+        const items = shown.filter((entry) => groupOf(entry.progress) === group);
+        // Com filtro, ou em "Fora dos planos", seção vazia não aparece.
+        if (items.length === 0 && (filtering || group === "fora")) return null;
         return (
-          <section key={stage} aria-labelledby={stage}>
-            <h2 id={stage} className="border-b-4 border-accent pb-1 text-2xl font-bold">
-              {stageLabels[stage]}
+          <section key={group} aria-labelledby={group}>
+            <h2 id={group} className="border-b-4 border-accent pb-1 text-2xl font-bold">
+              {groupLabels[group]}
             </h2>
             {items.length === 0 ? (
-              <p className="mt-3 text-text-muted">{emptyText[stage]}</p>
+              <p className="mt-3 text-text-muted">{emptyText[group]}</p>
             ) : (
               <ul className="mt-3 grid items-start gap-3 sm:grid-cols-2">
                 {items.map((entry) => (
-                  <EntryCard key={entry.id} entry={entry} />
+                  <EntryCard key={entry.id} entry={entry} collections={collections} />
                 ))}
               </ul>
             )}

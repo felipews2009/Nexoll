@@ -1,25 +1,42 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { ItemStatus } from "~/components/shelf/ShelfOverview";
 import { buttonStyles } from "~/components/ui/buttonStyles";
-import { Form } from "~/components/ui/Form";
-import { SelectField } from "~/components/ui/SelectField";
-import { TextField } from "~/components/ui/TextField";
-import { shelfStages, stageLabels } from "~/domain/shelf/shelf";
+import { fieldStyle } from "~/components/ui/fieldStyles";
+import { progressLabels, shelfStatuses } from "~/domain/shelf/shelf";
 import { useAction } from "~/lib/useAction";
-import { removeEntry, updateEntry, type ShelfEntry } from "~/server/shelf.functions";
+import { removeEntry, setStatus, type Collection, type ShelfEntry } from "~/server/shelf.functions";
+import { EntryCollections } from "./EntryCollections";
+import { TrophyForm } from "./TrophyForm";
 
-const stageOptions = shelfStages.map((value) => ({ value, label: stageLabels[value] }));
+type Props = { entry: ShelfEntry; collections: Collection[] };
 
-export function EntryCard({ entry }: { entry: ShelfEntry }) {
+export function EntryCard({ entry, collections }: Props) {
   const router = useRouter();
-  const saving = useAction();
+  const changing = useAction();
   const removing = useAction();
-  const update = useServerFn(updateEntry);
+  const update = useServerFn(setStatus);
   const remove = useServerFn(removeEntry);
+  const [chosen, setChosen] = useState(entry.progress);
+  const selectId = `status-${entry.id}`;
+
+  function change(value: string) {
+    const status = shelfStatuses.find((item) => item === value);
+    if (!status) return;
+    setChosen(status);
+    void changing.run(
+      () => update({ data: { id: entry.id, status } }),
+      async () => {
+        await router.invalidate();
+        // O cartão pode mudar de seção; o foco volta para o mesmo campo.
+        requestAnimationFrame(() => document.getElementById(selectId)?.focus());
+      },
+    );
+  }
 
   return (
-    <li className="space-y-2 rounded-2xl border border-border bg-surface p-4">
+    <li className="space-y-3 rounded-2xl border border-border bg-surface p-4">
       <h3 className="font-bold break-words">
         {entry.slug ? (
           <Link
@@ -33,75 +50,42 @@ export function EntryCard({ entry }: { entry: ShelfEntry }) {
           entry.title
         )}
       </h3>
-      {entry.stage !== "conquistas" && <ItemStatus item={entry} />}
-      {entry.stage === "conquistas" && (
-        <p>
-          {entry.result} ({entry.year})
-        </p>
-      )}
-      <details>
-        <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
-          Editar
-        </summary>
-        <Form
-          submitLabel="Salvar alterações"
-          {...saving}
-          onSubmit={(form) =>
-            void saving.run(
-              () => update({ data: { id: entry.id, ...Object.fromEntries(form) } }),
-              async () => {
-                await router.invalidate();
-                return "Salvo.";
-              },
-            )
-          }
+      <ItemStatus item={entry} />
+      <div>
+        <label htmlFor={selectId} className="mb-1 block text-sm font-semibold">
+          Meu status
+        </label>
+        <select
+          id={selectId}
+          className={fieldStyle}
+          value={changing.pending ? chosen : entry.progress}
+          aria-busy={changing.pending}
+          onChange={(event) => change(event.target.value)}
         >
-          <SelectField
-            label="Onde fica"
-            name="stage"
-            placeholder="Escolha"
-            options={stageOptions}
-            defaultValue={entry.stage}
-            required
-          />
-          <TextField
-            label="Resultado"
-            name="result"
-            maxLength={60}
-            defaultValue={entry.result}
-            hint="Obrigatório na sala de troféus. Ex.: medalha de bronze."
-          />
-          <TextField
-            label="Ano"
-            name="year"
-            inputMode="numeric"
-            maxLength={4}
-            defaultValue={entry.year ?? ""}
-          />
-          <TextField
-            label="Link do certificado (opcional)"
-            name="certificateUrl"
-            type="url"
-            maxLength={500}
-            defaultValue={entry.certificateUrl}
-            hint="Aparece no seu perfil se ele for público. Não use link que mostre documentos ou dados pessoais."
-          />
-        </Form>
-        <button
-          type="button"
-          disabled={removing.pending}
-          className={`${buttonStyles.outline} mt-3 w-full`}
-          onClick={() =>
-            void removing.run(
-              () => remove({ data: { id: entry.id } }),
-              () => router.invalidate(),
-            )
-          }
-        >
-          Tirar da estante
-        </button>
-        {removing.error && <p role="alert">{removing.error}</p>}
-      </details>
+          {shelfStatuses.map((status) => (
+            <option key={status} value={status}>
+              {progressLabels[status]}
+            </option>
+          ))}
+        </select>
+        {changing.error && <p role="alert">{changing.error}</p>}
+      </div>
+      {entry.progress === "concluido" && <TrophyForm entry={entry} />}
+      <EntryCollections entry={entry} collections={collections} />
+      <button
+        type="button"
+        disabled={removing.pending}
+        className={`${buttonStyles.outline} w-full`}
+        onClick={() =>
+          void removing.run(
+            () => remove({ data: { id: entry.id } }),
+            () => router.invalidate(),
+          )
+        }
+      >
+        Tirar da estante
+      </button>
+      {removing.error && <p role="alert">{removing.error}</p>}
     </li>
   );
 }

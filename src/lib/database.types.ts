@@ -25,6 +25,27 @@ export type Database = {
         Insert: { entry_id: string; user_id: string; created_at?: string };
         Update: { entry_id?: string; user_id?: string; created_at?: string };
       };
+      collection_entries: {
+        Row: { collection_id: string; entry_id: string; user_id: string };
+        Relationships: [
+          {
+            foreignKeyName: "collection_entries_collection_id_user_id_fkey";
+            columns: ["collection_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "shelf_collections";
+            referencedColumns: ["id", "user_id"];
+          },
+          {
+            foreignKeyName: "collection_entries_entry_id_user_id_fkey";
+            columns: ["entry_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "shelf_entries";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+        Insert: { collection_id: string; entry_id: string; user_id: string };
+        Update: { collection_id?: string; entry_id?: string; user_id?: string };
+      };
       comments: {
         Row: {
           id: string;
@@ -673,6 +694,20 @@ export type Database = {
           created_at?: string;
         };
       };
+      shelf_collections: {
+        Row: { id: string; user_id: string; name: string; created_at: string };
+        Relationships: [
+          {
+            foreignKeyName: "shelf_collections_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+        Insert: { id?: string; user_id: string; name: string; created_at?: string };
+        Update: { id?: string; user_id?: string; name?: string; created_at?: string };
+      };
       shelf_entries: {
         Row: {
           id: string;
@@ -684,6 +719,7 @@ export type Database = {
           year: number | null;
           certificate_url: string | null;
           created_at: string;
+          status: Database["public"]["Enums"]["shelf_status"];
         };
         Relationships: [
           {
@@ -718,6 +754,7 @@ export type Database = {
           year?: number | null;
           certificate_url?: string | null;
           created_at?: string;
+          status: Database["public"]["Enums"]["shelf_status"];
         };
         Update: {
           id?: string;
@@ -729,6 +766,7 @@ export type Database = {
           year?: number | null;
           certificate_url?: string | null;
           created_at?: string;
+          status?: Database["public"]["Enums"]["shelf_status"];
         };
       };
       suggestions: {
@@ -948,6 +986,13 @@ export type Database = {
       school_type: "publica" | "privada" | "qualquer" | "a_confirmar";
       scope: "nacional" | "regional" | "estadual" | "municipal" | "internacional";
       shelf_stage: "radar" | "andamento" | "conquistas";
+      shelf_status:
+        | "interesse"
+        | "quero_participar"
+        | "inscrito"
+        | "em_preparacao"
+        | "concluido"
+        | "nao_participar";
       suggestion_status: "pendente" | "aprovada" | "rejeitada";
     };
     CompositeTypes: Record<never, never>;

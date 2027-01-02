@@ -5,35 +5,47 @@ import {
   goalToggleSchema,
   idSchema,
   saveSchema,
+  statusSchema,
 } from "~/domain/shelf/shelf";
 import type { ShelfItem } from "~/domain/shelf/summary";
 import { unexpectedError } from "~/domain/auth/messages";
 import { done, fail, withUser, type Result } from "./session";
 import { createSupabase, hasSessionCookie } from "./supabase";
 
+export type Collection = { id: string; name: string };
 export type ShelfEntry = ShelfItem & {
+  collectionIds: string[];
   result: string;
   year: number | null;
   certificateUrl: string;
 };
 export type Goal = { id: string; title: string; completed: boolean };
 export type Followed = { id: string; username: string | null; displayName: string | null };
-export type Shelf = { entries: ShelfEntry[]; goals: Goal[]; following: Followed[] };
+export type Shelf = {
+  entries: ShelfEntry[];
+  collections: Collection[];
+  goals: Goal[];
+  following: Followed[];
+};
 
 const loadError = "Não foi possível carregar a sua estante.";
 
 export const getShelf = createServerFn({ method: "GET" }).handler(async (): Promise<Shelf> => {
   const result = await withUser<Shelf>(async (supabase, { id }) => {
-    const [entries, goals, follows] = await Promise.all([
+    const [entries, goals, follows, collections, members] = await Promise.all([
       supabase
         .from("shelf_entries")
-        .select("id, stage, result, year, certificate_url, opportunity_id")
+        .select("id, status, result, year, certificate_url, opportunity_id")
         .eq("user_id", id)
         .order("created_at"),
       supabase.from("goals").select("id, title, completed").eq("user_id", id).order("created_at"),
       supabase.from("follows").select("followed_id").eq("follower_id", id),
+      supabase.from("shelf_collections").select("id, name").eq("user_id", id).order("name"),
+      supabase.from("collection_entries").select("collection_id, entry_id").eq("user_id", id),
     ]);
-    if (entries.error || goals.error || follows.error) return fail(loadError);
+    if (entries.error || goals.error || follows.error || collections.error || members.error) {
+      return fail(loadError);
+    }
 
     const opportunityIds = entries.data.map((entry) => entry.opportunity_id);
     const followedIds = follows.data.map((follow) => follow.followed_id);
@@ -55,7 +67,10 @@ export const getShelf = createServerFn({ method: "GET" }).handler(async (): Prom
           const dates = catalog.data.find((o) => o.id === entry.opportunity_id);
           return {
             id: entry.id,
-            stage: entry.stage,
+            progress: entry.status,
+            collectionIds: members.data
+              .filter((member) => member.entry_id === entry.id)
+              .map((member) => member.collection_id),
             result: entry.result ?? "",
             year: entry.year,
             certificateUrl: entry.certificate_url ?? "",
@@ -67,6 +82,7 @@ export const getShelf = createServerFn({ method: "GET" }).handler(async (): Prom
             daysLeft: dates?.days_left ?? null,
           };
         }),
+        collections: collections.data,
         goals: goals.data,
         following: followedIds.map((followedId) => {
           const profile = profiles.data.find((p) => p.id === followedId);
@@ -104,9 +120,12 @@ export const saveToShelf = createServerFn({ method: "POST" })
   .validator(saveSchema)
   .handler(async ({ data }): Promise<Result> =>
     withUser(async (supabase, { id }) => {
-      const { error } = await supabase
-        .from("shelf_entries")
-        .insert({ user_id: id, opportunity_id: data.opportunityId, edition_id: data.editionId });
+      const { error } = await supabase.from("shelf_entries").insert({
+        user_id: id,
+        opportunity_id: data.opportunityId,
+        edition_id: data.editionId,
+        status: "interesse",
+      });
       // Já estava salva: o resultado que a pessoa queria.
       if (error && error.code !== "23505") return fail(unexpectedError);
       return done;
@@ -123,7 +142,6 @@ export const updateEntry = createServerFn({ method: "POST" })
       const { error } = await supabase
         .from("shelf_entries")
         .update({
-          stage: entry.stage,
           result: entry.result || null,
           year: entry.year ? Number(entry.year) : null,
           certificate_url: entry.certificateUrl || null,
@@ -133,6 +151,19 @@ export const updateEntry = createServerFn({ method: "POST" })
       return error ? fail(unexpectedError) : done;
     });
   });
+
+export const setStatus = createServerFn({ method: "POST" })
+  .validator(statusSchema)
+  .handler(async ({ data }): Promise<Result> =>
+    withUser(async (supabase, { id }) => {
+      const { error } = await supabase
+        .from("shelf_entries")
+        .update({ status: data.status })
+        .eq("id", data.id)
+        .eq("user_id", id);
+      return error ? fail(unexpectedError) : done;
+    }),
+  );
 
 export const removeEntry = createServerFn({ method: "POST" })
   .validator(idSchema)

@@ -2,25 +2,25 @@ import { Link } from "@tanstack/react-router";
 import { CalendarClock } from "lucide-react";
 import { StatusBadge } from "~/components/catalog/StatusBadge";
 import { deadlineText } from "~/domain/catalog/labels";
-import { countByStage, upcomingDeadlines, type ShelfItem } from "~/domain/shelf/summary";
+import { countByGroup, upcomingDeadlines, type ShelfItem } from "~/domain/shelf/summary";
 
 const counters = [
-  { stage: "radar", label: "Salvas" },
-  { stage: "andamento", label: "Em andamento" },
-  { stage: "conquistas", label: "Concluídas" },
+  { group: "radar", label: "Salvas" },
+  { group: "andamento", label: "Em andamento" },
+  { group: "conquistas", label: "Concluídas" },
 ] as const;
 
 /** Resumo e próximos prazos: o mesmo na estante real e na demonstração. */
 export function ShelfOverview({ items }: { items: ShelfItem[] }) {
-  const counts = countByStage(items);
+  const counts = countByGroup(items);
   const upcoming = upcomingDeadlines(items);
   return (
     <div className="space-y-4">
       <dl className="grid grid-cols-3 gap-2 text-center sm:gap-4">
-        {counters.map(({ stage, label }) => (
-          <div key={stage} className="flex flex-col rounded-2xl bg-surface-muted px-1 py-3">
+        {counters.map(({ group, label }) => (
+          <div key={group} className="flex flex-col rounded-2xl bg-surface-muted px-1 py-3">
             <dt className="order-last text-sm">{label}</dt>
-            <dd className="text-3xl font-extrabold">{counts[stage]}</dd>
+            <dd className="text-3xl font-extrabold">{counts[group]}</dd>
           </div>
         ))}
       </dl>

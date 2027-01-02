@@ -65,14 +65,56 @@ test("salva, leva à sala de troféus, cria metas, e outra pessoa segue e aplaud
   await expect(page.getByRole("link", { name: "Na sua estante" })).toBeVisible();
 
   await page.goto("/estante", { waitUntil: "networkidle" });
-  await page.getByText("Editar", { exact: true }).click();
-  await page.getByLabel("Onde fica").selectOption("conquistas");
-  await page.getByRole("button", { name: "Salvar alterações" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "resultado e ano" })).toBeVisible();
+  const status = page.getByLabel("Meu status");
+  await expect(status).toHaveValue("interesse");
+  await status.selectOption("inscrito");
+  await expect(page.getByRole("region", { name: "Em andamento" })).toContainText(
+    "Prova da Estante",
+  );
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(status).toHaveValue("inscrito");
+
+  await status.selectOption("concluido");
+  await page.getByText("Resultado e certificado").click();
   await page.getByLabel("Resultado").fill("Medalha de bronze");
+  await page.getByRole("button", { name: "Salvar resultado" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "resultado e ano" })).toBeVisible();
   await page.getByLabel("Ano").fill("2026");
-  await page.getByRole("button", { name: "Salvar alterações" }).click();
+  await page.getByRole("button", { name: "Salvar resultado" }).click();
   await expect(page.getByText("Medalha de bronze (2026)")).toBeVisible();
+
+  // Coleções: criar, colocar o item em duas, filtrar, renomear e excluir.
+  await page.getByText("Minhas coleções (0)").click();
+  for (const name of ["Olimpíadas de Matemática", "Vestibulares 2027"]) {
+    await page.getByLabel("Nome da nova coleção").fill(name);
+    await page.getByRole("button", { name: "Criar coleção" }).click();
+    await expect(page.getByLabel("Nome da nova coleção")).toHaveValue("");
+  }
+  await page.locator("summary", { hasText: "Coleções" }).last().click();
+  await page.getByRole("checkbox", { name: "Olimpíadas de Matemática" }).check();
+  await expect(page.getByRole("checkbox", { name: "Olimpíadas de Matemática" })).toBeChecked();
+  await page.getByRole("checkbox", { name: "Vestibulares 2027" }).check();
+  await expect(page.getByText("1 item", { exact: true })).toHaveCount(2);
+
+  const filters = page.getByRole("group", { name: "Filtros da estante" });
+  await filters.getByLabel("Coleção").selectOption({ label: "Vestibulares 2027" });
+  await expect(page.getByText("Mostrando 1 de 1.")).toBeVisible();
+  await filters.getByLabel("Status").selectOption("inscrito");
+  await expect(page.getByText("Nenhuma oportunidade com esses filtros.")).toBeVisible();
+  await filters.getByRole("link", { name: "Limpar filtros" }).click();
+  await expect(page).toHaveURL(/\/estante$/);
+
+  const title = page.locator("summary", { hasText: "Olimpíadas de Matemática" });
+  const item = page.locator("li").filter({ has: title }).last();
+  await title.click();
+  await item.getByLabel("Nome da coleção").fill("Matemática");
+  await item.getByRole("button", { name: "Salvar nome" }).click();
+  await expect(page.getByText("Matemática").first()).toBeVisible();
+  const renamed = page.getByRole("listitem").filter({ hasText: "Salvar nome" }).first();
+  await renamed.getByRole("button", { name: "Excluir coleção" }).click();
+  await renamed.getByRole("button", { name: "Confirmar exclusão" }).click();
+  await expect(page.getByText("Minhas coleções (1)")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Prova da Estante" })).toBeVisible();
 
   await page.getByLabel("Nova meta").fill("Estudar geometria");
   await page.getByRole("button", { name: "Adicionar meta" }).click();

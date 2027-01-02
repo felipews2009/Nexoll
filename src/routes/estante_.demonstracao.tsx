@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { ItemStatus, ShelfOverview } from "~/components/shelf/ShelfOverview";
 import { buttonStyles } from "~/components/ui/buttonStyles";
 import { demoShelf } from "~/domain/shelf/demo";
-import { shelfStages, stageLabels } from "~/domain/shelf/shelf";
+import { groupLabels, groupOf, progressLabels, shelfGroups } from "~/domain/shelf/shelf";
 import { pageHead } from "~/lib/seo";
 
 export const Route = createFileRoute("/estante_/demonstracao")({
@@ -21,6 +21,7 @@ const benefits = [
   "Guardar em um só lugar o que interessa a você",
   "Ver primeiro os prazos que estão mais perto",
   "Acompanhar o que está fazendo e as suas metas",
+  "Organizar tudo em coleções suas e privadas",
   "Registrar resultados na sala de troféus",
 ];
 
@@ -42,30 +43,35 @@ function ShelfDemo() {
 
       <ShelfOverview items={items} />
 
-      {shelfStages.map((stage) => (
-        <section key={stage} aria-labelledby={stage}>
-          <h2 id={stage} className="border-b-4 border-accent pb-1 text-2xl font-bold">
-            {stageLabels[stage]}
-          </h2>
-          <ul className="mt-3 grid items-start gap-3 sm:grid-cols-2">
-            {items
-              .filter((item) => item.stage === stage)
-              .map((item) => (
-                <li
-                  key={item.id}
-                  className="space-y-2 rounded-2xl border border-border bg-surface p-4"
-                >
-                  <h3 className="font-bold">{item.title}</h3>
-                  {stage === "conquistas" ? (
-                    <p>Menção honrosa (exemplo)</p>
-                  ) : (
-                    <ItemStatus item={item} />
-                  )}
-                </li>
-              ))}
-          </ul>
-        </section>
-      ))}
+      {shelfGroups
+        .filter((group) => items.some((item) => groupOf(item.progress) === group))
+        .map((stage) => (
+          <section key={stage} aria-labelledby={stage}>
+            <h2 id={stage} className="border-b-4 border-accent pb-1 text-2xl font-bold">
+              {groupLabels[stage]}
+            </h2>
+            <ul className="mt-3 grid items-start gap-3 sm:grid-cols-2">
+              {items
+                .filter((item) => groupOf(item.progress) === stage)
+                .map((item) => (
+                  <li
+                    key={item.id}
+                    className="space-y-2 rounded-2xl border border-border bg-surface p-4"
+                  >
+                    <h3 className="font-bold">{item.title}</h3>
+                    <p className="text-sm font-semibold text-accent-text">
+                      {progressLabels[item.progress]}
+                    </p>
+                    {stage === "conquistas" ? (
+                      <p>Menção honrosa (exemplo)</p>
+                    ) : (
+                      <ItemStatus item={item} />
+                    )}
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))}
 
       <section aria-labelledby="metas">
         <h2 id="metas" className="text-2xl font-bold">

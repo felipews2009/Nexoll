@@ -14,7 +14,7 @@ export function demoShelf(now: Date): ShelfItem[] {
     id,
     title,
     slug: null,
-    stage: "radar",
+    progress: "interesse",
     status: "aberto",
     opens: null,
     deadline: null,
@@ -24,21 +24,21 @@ export function demoShelf(now: Date): ShelfItem[] {
   const due = (days: number) => ({ deadline: inDays(days), daysLeft: days });
 
   return [
-    item("1", "Olimpíada de Ciências (exemplo)", due(5)),
+    item("1", "Olimpíada de Ciências (exemplo)", { progress: "quero_participar", ...due(5) }),
     item("2", "Bolsa de Estudos (exemplo)", due(18)),
     item("3", "Programa de Intercâmbio (exemplo)", {
       status: "em_breve",
       opens: inDays(30),
       ...due(60),
     }),
-    item("4", "Vestibular (exemplo)", { stage: "andamento", ...due(12) }),
+    item("4", "Vestibular (exemplo)", { progress: "inscrito", ...due(12) }),
     item("5", "Curso de Iniciação Científica (exemplo)", {
-      stage: "andamento",
+      progress: "em_preparacao",
       status: "encerrado",
       deadline: inDays(-10),
     }),
     item("6", "Olimpíada de Matemática (exemplo)", {
-      stage: "conquistas",
+      progress: "concluido",
       status: "encerrado",
       deadline: inDays(-90),
     }),
