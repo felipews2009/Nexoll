@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bookshelf } from "~/components/illustrations/Bookshelf";
+import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
+import { Hero } from "~/components/home/Hero";
+import { HowItWorks } from "~/components/home/HowItWorks";
 import { OpportunityCard } from "~/components/catalog/OpportunityCard";
-import { buttonStyles } from "~/components/ui/buttonStyles";
 import { phraseOfDay } from "~/domain/phrases";
 import { categories } from "~/domain/taxonomy";
 import { pageHead } from "~/lib/seo";
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
       "Oportunidades acadêmicas para estudantes",
-      "Descubra olimpíadas, vestibulares, bolsas e programas, organize seus prazos e celebre suas conquistas.",
+      "Descubra olimpíadas, bolsas, vestibulares e programas acadêmicos, acompanhe prazos e construa sua trajetória.",
     ),
   // Destaques nunca incluem encerradas. Se o catálogo falhar, a página inicial continua.
   loader: async () => ({
@@ -23,45 +23,12 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const steps = [
-  {
-    title: "Descubra",
-    text: "Explore olimpíadas, bolsas, programas e outras oportunidades acadêmicas, com informações organizadas e acesso às fontes oficiais.",
-  },
-  {
-    title: "Organize",
-    text: "Monte sua estante, acompanhe prazos e organize suas metas para não perder nenhuma oportunidade.",
-  },
-  {
-    title: "Compartilhe",
-    text: "Registre suas conquistas, compartilhe experiências e troque dicas com outros estudantes.",
-  },
-];
-
 function Home() {
   const { highlights, phrase } = Route.useLoaderData();
+  const signedIn = useLoaderData({ from: "__root__" })?.signedIn ?? false;
   return (
     <>
-      <section className="grid items-center gap-8 md:grid-cols-2">
-        <div>
-          <h1 className="text-4xl leading-tight font-extrabold tracking-tight md:text-5xl">
-            Descubra oportunidades que podem transformar sua trajetória
-          </h1>
-          <p className="mt-4 max-w-prose text-text-muted">
-            Encontre olimpíadas, programas, bolsas e outras oportunidades acadêmicas em um só lugar.
-            Explore novas possibilidades e descubra até onde você pode chegar.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/explorar" className={buttonStyles.accent}>
-              Explorar oportunidades
-            </Link>
-            <Link to="/estante" className={buttonStyles.outline}>
-              Conhecer a estante
-            </Link>
-          </div>
-        </div>
-        <Bookshelf className="w-full" />
-      </section>
+      <Hero signedIn={signedIn} />
 
       <section
         aria-labelledby="frase-do-dia"
@@ -90,19 +57,7 @@ function Home() {
         </section>
       )}
 
-      <section aria-labelledby="como-funciona" className="mt-14">
-        <h2 id="como-funciona" className="text-2xl font-bold">
-          Como funciona
-        </h2>
-        <ol className="mt-4 grid gap-4 md:grid-cols-3">
-          {steps.map((step) => (
-            <li key={step.title} className="rounded-2xl border border-border bg-surface p-5">
-              <h3 className="font-semibold">{step.title}</h3>
-              <p className="mt-1 text-sm text-text-muted">{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <HowItWorks />
 
       <section aria-labelledby="categorias" className="mt-14">
         <h2 id="categorias" className="text-2xl font-bold">

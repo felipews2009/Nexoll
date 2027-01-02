@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 const pages = [
   "/",
   "/explorar",
+  "/estante/demonstracao",
   "/comunidade",
   "/auth",
   "/reset-password",
@@ -72,6 +73,13 @@ test("os alvos de toque têm pelo menos 44 px", async ({ page }) => {
     const box = await target.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
+});
+
+test("visitante sem conta é levado à demonstração da estante", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: "Organizar minha trajetória" }).click();
+  await expect(page).toHaveURL(/\/estante\/demonstracao$/);
+  await expect(page.getByText("Demonstração com dados fictícios")).toBeVisible();
 });
 
 test("endereço inexistente responde 404 em português", async ({ page }) => {

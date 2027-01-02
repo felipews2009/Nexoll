@@ -14,6 +14,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const paths = [
           "/",
           "/explorar",
+          "/estante/demonstracao",
           ...(result?.data ?? []).map((row) => `/oportunidades/${row.slug}`),
         ];
         const body = paths.map((path) => `<url><loc>${origin}${path}</loc></url>`).join("");

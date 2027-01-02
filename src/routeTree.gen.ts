@@ -30,6 +30,7 @@ import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
 import { Route as AuthIndexRouteImport } from './routes/auth.index'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as CalendarioSlugRouteImport } from './routes/calendario.$slug'
+import { Route as EstanteDemonstracaoRouteImport } from './routes/estante_.demonstracao'
 import { Route as OportunidadesSlugRouteImport } from './routes/oportunidades.$slug'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as AdminEditarSlugRouteImport } from './routes/admin.editar.$slug'
@@ -139,6 +140,11 @@ const CalendarioSlugRoute = CalendarioSlugRouteImport.update({
   path: '/calendario/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EstanteDemonstracaoRoute = EstanteDemonstracaoRouteImport.update({
+  id: '/estante_/demonstracao',
+  path: '/estante/demonstracao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OportunidadesSlugRoute = OportunidadesSlugRouteImport.update({
   id: '/oportunidades/$slug',
   path: '/oportunidades/$slug',
@@ -175,6 +181,7 @@ export interface FileRoutesByFullPath {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/calendario/$slug': typeof CalendarioSlugRoute
+  '/estante/demonstracao': typeof EstanteDemonstracaoRoute
   '/oportunidades/$slug': typeof OportunidadesSlugRoute
   '/u/$username': typeof UUsernameRoute
   '/admin/': typeof AdminIndexRoute
@@ -201,6 +208,7 @@ export interface FileRoutesByTo {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/calendario/$slug': typeof CalendarioSlugRoute
+  '/estante/demonstracao': typeof EstanteDemonstracaoRoute
   '/oportunidades/$slug': typeof OportunidadesSlugRoute
   '/u/$username': typeof UUsernameRoute
   '/admin': typeof AdminIndexRoute
@@ -228,6 +236,7 @@ export interface FileRoutesById {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/calendario/$slug': typeof CalendarioSlugRoute
+  '/estante_/demonstracao': typeof EstanteDemonstracaoRoute
   '/oportunidades/$slug': typeof OportunidadesSlugRoute
   '/u/$username': typeof UUsernameRoute
   '/admin/': typeof AdminIndexRoute
@@ -256,6 +265,7 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/auth/callback'
     | '/calendario/$slug'
+    | '/estante/demonstracao'
     | '/oportunidades/$slug'
     | '/u/$username'
     | '/admin/'
@@ -282,6 +292,7 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/auth/callback'
     | '/calendario/$slug'
+    | '/estante/demonstracao'
     | '/oportunidades/$slug'
     | '/u/$username'
     | '/admin'
@@ -308,6 +319,7 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/auth/callback'
     | '/calendario/$slug'
+    | '/estante_/demonstracao'
     | '/oportunidades/$slug'
     | '/u/$username'
     | '/admin/'
@@ -335,6 +347,7 @@ export interface RootRouteChildren {
   AdminUsuariosRoute: typeof AdminUsuariosRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   CalendarioSlugRoute: typeof CalendarioSlugRoute
+  EstanteDemonstracaoRoute: typeof EstanteDemonstracaoRoute
   OportunidadesSlugRoute: typeof OportunidadesSlugRoute
   UUsernameRoute: typeof UUsernameRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -491,6 +504,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CalendarioSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/estante_/demonstracao': {
+      id: '/estante_/demonstracao'
+      path: '/estante/demonstracao'
+      fullPath: '/estante/demonstracao'
+      preLoaderRoute: typeof EstanteDemonstracaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oportunidades/$slug': {
       id: '/oportunidades/$slug'
       path: '/oportunidades/$slug'
@@ -535,6 +555,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminUsuariosRoute: AdminUsuariosRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   CalendarioSlugRoute: CalendarioSlugRoute,
+  EstanteDemonstracaoRoute: EstanteDemonstracaoRoute,
   OportunidadesSlugRoute: OportunidadesSlugRoute,
   UUsernameRoute: UUsernameRoute,
   AdminIndexRoute: AdminIndexRoute,
